@@ -2,9 +2,13 @@
 .app {
   min-height: 100vh;
   display: grid;
-  grid-template-rows: auto 1fr;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
 }
+.app > .topbar { grid-row: 1; grid-column: 1; }
+.app > .demo-banner { grid-row: 2; grid-column: 1; }
+.app > .nav-tablet { grid-row: 3; grid-column: 1; }
+.app > .main { grid-row: 4; grid-column: 1; }
 
 /* ── 상단 바 ───────────────────────────── */
 .topbar {
@@ -106,8 +110,6 @@
   background: var(--navy);
   border-right: 1px solid var(--navy-line);
   padding: 14px 10px;
-  grid-row: 2 / 3;
-  grid-column: 1 / 2;
 }
 .nav-desktop .nav-title {
   padding: 8px 12px 10px;
@@ -219,7 +221,7 @@
   min-width: 0;
   padding: 18px 16px calc(var(--tab-h) + 28px);
 }
-.screen { max-width: 1180px; margin: 0 auto; }
+.screen { max-width: 1320px; margin: 0 auto; }
 .screen-head {
   display: flex;
   flex-wrap: wrap;
@@ -258,12 +260,13 @@
 @media (min-width: 1024px) {
   .app {
     grid-template-columns: 248px minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr);
   }
-  .topbar { grid-column: 1 / -1; }
-  .demo-banner { grid-column: 1 / -1; }
-  .nav-desktop { display: block; }
-  .nav-tablet { display: none; }
+  .app > .topbar { grid-row: 1; grid-column: 1 / -1; }
+  .app > .demo-banner { grid-row: 2; grid-column: 1 / -1; }
+  .app > .nav-desktop { grid-row: 3; grid-column: 1; display: block; }
+  .app > .nav-tablet { display: none; }
+  .app > .main { grid-row: 3; grid-column: 2; }
   .main { padding: 26px 32px 40px; }
   .grid-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .screen-two-col {
@@ -272,6 +275,15 @@
     gap: 16px;
     align-items: start;
   }
+}
+
+@media (max-width: 767px) {
+  .brand-sub { display: none; }
+  .topbar .pill-optional { display: none; }
+  .demo-banner { flex-wrap: wrap; }
+  .demo-banner .spacer { display: none; }
+  .topbar { gap: 8px; padding: 0 12px; }
+  .btn-present { padding: 0 10px; }
 }
 
 @media (min-width: 1440px) {
