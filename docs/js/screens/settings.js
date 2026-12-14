@@ -17,6 +17,7 @@ export function renderSettings(root, ctx) {
   const slots = ws.settings?.slots || {};
   const live = ctx.store.live || null;
   const udong = ctx.store.udong || null;
+  const aiPicks = ctx.store.aiPicks || null;
 
   mount(root,
     h('div', { class: 'screen' },
@@ -44,7 +45,11 @@ export function renderSettings(root, ctx) {
 
             udong ? h('div', { class: 'note-line', style: { marginTop: '6px' } },
               `우동이 저장 보관함 ${udong.account || ''} · ${dateTimeLabel(udong.retrievedAt)} 수집 · 전체 ${udong.totalSavedCount ?? '?'}건 중 최근 ${udong.collectedCount ?? '?'}건, 레퍼런스 반영 ${udong.includedCount}건`) :
-              (ctx.store.udongError ? h('div', { class: 'note-line', style: { marginTop: '6px' } }, `우동이 저장 목록을 읽지 못했습니다: ${ctx.store.udongError}`) : null)),
+              (ctx.store.udongError ? h('div', { class: 'note-line', style: { marginTop: '6px' } }, `우동이 저장 목록을 읽지 못했습니다: ${ctx.store.udongError}`) : null),
+
+            aiPicks ? h('div', { class: 'note-line', style: { marginTop: '6px' } },
+              `우동이 AI 추천 ${aiPicks.summary.total}건(릴스 ${aiPicks.summary.reels} · 캐러셀 ${aiPicks.summary.carousels}) · ${dateTimeLabel(aiPicks.summary.collectedAt)} 수집`) :
+              (ctx.store.aiPicksError ? h('div', { class: 'note-line', style: { marginTop: '6px' } }, `AI 추천 파일을 읽지 못했습니다: ${ctx.store.aiPicksError}`) : null)),
 
           h('section', { class: 'card' },
             h('div', { class: 'card-head' },
@@ -110,7 +115,7 @@ export function renderSettings(root, ctx) {
             kv('작업공간', `${ws.workspaceId} · schema ${ws.schemaVersion}`),
             kv('시간대', ws.timezone),
             kv('데이터 성격', live ? '인스타 2채널 데모 · 유튜브 실측' : (ws.isSynthetic ? '예 · 가짜 샘플' : '아니오')),
-            kv('외부 요청', [live ? 'youtube-live.json 1건' : null, ctx.store.udong ? 'udong-references.json 1건' : null, 'fixture 1건'].filter(Boolean).join(' · ')),
+            kv('외부 요청', [live ? 'youtube-live.json 1건' : null, ctx.store.udong ? 'udong-references.json 1건' : null, aiPicks ? 'ai-picks.json 1건' : null, 'fixture 1건'].filter(Boolean).join(' · ')),
             h('div', { class: 'row', style: { marginTop: '10px' } },
               h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
                 await ctx.store.reset();

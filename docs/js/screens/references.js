@@ -1,17 +1,276 @@
 import { h, mount, formatNumber } from '../ui/dom.js';
-import { dateLabel, ymdOf } from '../ui/format.js';
+import { dateLabel, ymdOf, dateTimeLabel } from '../ui/format.js';
 import { badge, callout, emptyState, field, REUSE_LABEL, PLATFORM_LABEL } from '../ui/bits.js';
 import { openDrawer, toast, closeDrawer } from '../ui/toast.js';
 import { findDuplicate, normalizeUrl, mergeReference, referenceKey } from '../domain/normalize.js';
 import { nextId } from '../domain/merge.js';
 import { UDONG_SOURCE, UDONG_SOURCE_LABEL } from '../domain/udong.js';
-import { go } from '../router.js';
+import {
+  AI_PICK_SOURCE, AI_PICK_SOURCE_LABEL, AI_PICK_TYPE_LABEL, AI_PICK_RATIO, AI_PICK_CATEGORY_LABEL,
+  filterAiPicks, findSavedReference, aiStructureSteps, aiPickDraft,
+  aiPickToReference, aiPickHandleLabel,
+} from '../domain/ai-pick.js';
+import { go, currentQuery, goQuery } from '../router.js';
 
 let ui = { platform: 'all', tag: 'all', reuse: 'all', q: '' };
 
 export function renderReferences(root, ctx) {
+  const query = currentQuery();
+  const view = query.get('view') === 'saved' ? 'saved' : 'ai';
   const ws = ctx.store.workspace;
   const refs = ws.references || [];
+  const ai = ctx.store.aiPicks || { picks: [], summary: null };
+
+  mount(root,
+    h('div', { class: 'screen' },
+      h('div', { class: 'screen-head' },
+        h('h1', { text: '레퍼런스' }),
+        h('div', { class: 'head-actions' },
+          h('button', { class: 'btn', type: 'button', onclick: () => go('#/settings') }, '가져오기'),
+          h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openAddRef(ctx) }, '레퍼런스 추가'))),
+
+      h('div', { class: 'ref-tabs', role: 'tablist', 'aria-label': '레퍼런스 보기' },
+        refTab(`#/references?view=ai`, view === 'ai', '✦ AI 추천', ai.picks.length),
+        refTab(`#/references?view=saved`, view === 'saved', '저장한 레퍼런스', refs.length)),
+
+      view === 'ai' ? renderAiSection(ctx, ws, ai) : renderSavedSection(ctx, ws, refs)
+    )
+  );
+}
+
+function refTab(href, active, label, count) {
+  return h('a', {
+    class: `ref-tab ${active ? 'is-on' : ''}`.trim(),
+    href,
+    role: 'tab',
+    'aria-selected': active ? 'true' : 'false',
+  }, h('span', { text: label }), h('span', { class: 'ref-tab-count', text: formatNumber(count) }));
+}
+
+/* ── AI 추천 (우동이 큐레이션) ─────────────────────────────── */
+
+function renderAiSection(ctx, ws, ai) {
+  const picks = ai.picks || [];
+  const summary = ai.summary;
+  const query = currentQuery();
+  const type = ['reel', 'carousel'].includes(query.get('type')) ? query.get('type') : 'all';
+  const category = query.get('category') || 'all';
+  const shown = filterAiPicks(picks, { type, category });
+  const counts = {
+    all: picks.length,
+    reel: picks.filter((p) => p.type === 'reel').length,
+    carousel: picks.filter((p) => p.type === 'carousel').length,
+  };
+  const categories = [...new Set(picks.map((p) => p.category).filter(Boolean))];
+
+  const typeHref = (value) => {
+    const params = new URLSearchParams({ view: 'ai' });
+    if (value !== 'all') params.set('type', value);
+    if (category !== 'all') params.set('category', category);
+    return `#/references?${params.toString()}`;
+  };
+
+  return [
+    h('div', { class: 'ai-bar' },
+      h('div', { class: 'ai-bar-main' },
+        h('span', { class: 'ai-bar-kicker', text: '✦ 우동이 큐레이션' }),
+        summary
+          ? h('span', { class: 'ai-bar-meta' },
+            `${summary.total}건 · 릴스 ${summary.reels} · 캐러셀 ${summary.carousels} · ${dateTimeLabel(summary.collectedAt)} 수집`)
+          : h('span', { class: 'ai-bar-meta', text: '추천 파일을 읽는 중입니다' })),
+      h('div', { class: 'ai-bar-actions' },
+        h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
+          const res = await ctx.store.refreshAiPicks();
+          ctx.rerender();
+          toast(res.ok ? '우동이 추천을 새로 읽었습니다.' : '추천 파일을 읽지 못했습니다. 이전 카드를 유지합니다.', res.ok ? 'ok' : 'warn');
+        } }, '새로 고침'),
+        h('button', { class: 'btn btn-sm btn-quiet', type: 'button', onclick: () => openAiCriteria(ctx, ai) }, '추천 기준'))),
+
+    ctx.store.aiPicksError
+      ? callout(`추천 파일을 새로 읽지 못했습니다(${ctx.store.aiPicksError}). 마지막으로 읽은 ${picks.length}건을 보여 줍니다.`, 'warn')
+      : null,
+
+    picks.length
+      ? h('div', { class: 'ai-typebar', role: 'tablist', 'aria-label': '추천 형식' },
+        h('a', { class: `ai-type ${type === 'all' ? 'is-on' : ''}`.trim(), href: typeHref('all'), role: 'tab', 'aria-selected': type === 'all' ? 'true' : 'false' },
+          '전체', h('span', { class: 'ai-type-count', text: formatNumber(counts.all) })),
+        h('a', { class: `ai-type ${type === 'reel' ? 'is-on' : ''}`.trim(), href: typeHref('reel'), role: 'tab', 'aria-selected': type === 'reel' ? 'true' : 'false' },
+          '릴스', h('span', { class: 'ai-type-count', text: formatNumber(counts.reel) })),
+        h('a', { class: `ai-type ${type === 'carousel' ? 'is-on' : ''}`.trim(), href: typeHref('carousel'), role: 'tab', 'aria-selected': type === 'carousel' ? 'true' : 'false' },
+          '캐러셀 카드뉴스', h('span', { class: 'ai-type-count', text: formatNumber(counts.carousels) })),
+        categories.length > 1
+          ? h('span', { class: 'ai-type-spacer' }, h('select', {
+            id: 'ai-category',
+            'aria-label': '추천 카테고리',
+            onchange: (e) => goQuery('#/references', { view: 'ai', type: type === 'all' ? null : type, category: e.target.value === 'all' ? null : e.target.value }),
+          },
+          h('option', { value: 'all', selected: category === 'all' }, '카테고리 전체'),
+          categories.map((c) => h('option', { value: c, selected: category === c }, AI_PICK_CATEGORY_LABEL[c] || c))))
+          : null)
+      : null,
+
+    shown.length
+      ? h('div', { class: 'ref-grid' }, shown.map((pick) => aiPickCard(pick, ws, ctx)))
+      : emptyState(
+        picks.length ? '조건에 맞는 추천이 없습니다' : '추천을 불러오지 못했습니다',
+        picks.length
+          ? '형식이나 카테고리 필터를 풀어 보세요.'
+          : (ctx.store.aiPicksError || 'docs/data/ai-picks.json 파일이 있는지 확인하세요.'),
+        picks.length
+          ? h('a', { class: 'btn btn-gold', href: '#/references?view=ai' }, '필터 풀기')
+          : h('button', { class: 'btn btn-gold', type: 'button', onclick: async () => { await ctx.store.refreshAiPicks(); ctx.rerender(); } }, '다시 불러오기')),
+  ];
+}
+
+function aiPickCard(pick, ws, ctx) {
+  const ev = pick.evidence || {};
+  const steps = aiStructureSteps(pick);
+  const saved = findSavedReference(pick, ws.references);
+  const handle = aiPickHandleLabel(pick);
+
+  return h('article', { class: 'ref-card ai-card' },
+    h('div', { class: 'ai-card-head' },
+      h('div', { class: `ai-thumb ai-thumb-${pick.type}` },
+        h('span', { class: 'ai-thumb-glyph', 'aria-hidden': 'true', text: pick.type === 'reel' ? '▶' : '▤' }),
+        h('span', { class: 'ai-thumb-ratio', text: AI_PICK_RATIO[pick.type] })),
+      h('div', { class: 'ai-head-body' },
+        h('div', { class: 'ref-top' },
+          badge('✦ AI 픽', 'gold'),
+          badge(AI_PICK_TYPE_LABEL[pick.type], 'ghost'),
+          saved ? badge('저장됨', 'ghost') : null),
+        h('h3', { class: 'ai-format', text: pick.formatName }),
+        h('div', { class: 'ai-meta' },
+          pick.category ? `${AI_PICK_CATEGORY_LABEL[pick.category] || pick.category} · ` : '',
+          handle ? h('span', { class: 'mono', text: handle }) : h('span', { text: '게시물 근거 없음' }),
+          ` · ${ev.confidence || '미확인'}`,
+          ev.likes != null ? ` · 좋아요 ${formatNumber(ev.likes)}` : '',
+          ev.comments != null ? ` · 댓글 ${formatNumber(ev.comments)}` : ''))),
+
+    h('div', { class: 'ref-hook', text: `“${pick.hook}”` }),
+
+    steps.length
+      ? h('ol', { class: 'ai-steps' }, steps.map((step) => h('li', {},
+        h('span', { class: 'ai-step-key', text: step.label }),
+        h('span', { class: 'ai-step-hint', text: step.hint }),
+        h('p', { class: 'ai-step-text', text: step.text }))))
+      : null,
+
+    pick.why ? h('div', { class: 'ai-note' }, h('b', { text: '왜 먹히나' }), h('span', { text: pick.why })) : null,
+    pick.applyPoint ? h('div', { class: 'ai-note ai-note-apply' }, h('b', { text: '적용' }), h('span', { text: pick.applyPoint })) : null,
+
+    (pick.tags || []).length
+      ? h('div', { class: 'row', style: { gap: '4px' } }, pick.tags.map((t) => h('span', { class: 'tag', text: t })))
+      : null,
+
+    h('div', { class: 'ref-actions' },
+      h('button', { class: 'btn btn-sm btn-gold', type: 'button', onclick: () => linkPickToPlan(pick, ctx) }, '이 포맷으로 기획하기'),
+      h('button', { class: 'btn btn-sm btn-quiet', type: 'button', onclick: () => openPickDetail(pick, ws, ctx) }, '자세히'),
+      ev.url ? h('a', { class: 'btn btn-sm btn-quiet', href: ev.url, target: '_blank', rel: 'noopener noreferrer' }, '원본') : null));
+}
+
+function linkPickToPlan(pick, ctx) {
+  const draft = aiPickDraft(pick);
+  ctx.store.insert('contentItems', { ...draft, id: nextId('item', ctx.store.workspace.contentItems) }).then(() => {
+    closeDrawer();
+    toast(`${AI_PICK_TYPE_LABEL[pick.type]} 기획 카드를 만들었습니다. 캘린더·제작에서 이어가세요.`, 'ok');
+  });
+}
+
+function openPickDetail(pick, ws, ctx) {
+  const ev = pick.evidence || {};
+  const saved = findSavedReference(pick, ws.references);
+  const steps = aiStructureSteps(pick);
+  const metric = (label, value) => h('div', { class: 'ai-kv' },
+    h('span', { class: 'ai-kv-k', text: label }),
+    h('b', { class: value == null ? 'unknown' : '' }, value == null ? '미확인' : formatNumber(value)));
+
+  openDrawer(pick.formatName,
+    h('div', { class: 'row' },
+      badge('✦ AI 픽', 'gold'),
+      badge(AI_PICK_TYPE_LABEL[pick.type], 'ghost'),
+      pick.category ? badge(AI_PICK_CATEGORY_LABEL[pick.category] || pick.category, 'ghost') : null,
+      badge(ev.confidence || '미확인', ev.confidence === '확인' ? 'ok' : 'ghost'),
+      saved ? badge('이미 저장한 레퍼런스', 'ok') : null),
+
+    h('div', { class: 'ref-hook', style: { marginTop: '12px' }, text: `“${pick.hook}”` }),
+
+    h('div', { class: 'card-sub', text: '구조 3단계' }),
+    steps.length
+      ? h('ol', { class: 'ai-steps ai-steps-drawer' }, steps.map((step) => h('li', {},
+        h('span', { class: 'ai-step-key', text: step.label }),
+        h('span', { class: 'ai-step-hint', text: step.hint }),
+        h('p', { class: 'ai-step-text', text: step.text }))))
+      : h('div', { class: 'card-sub', text: '구조 설명이 오지 않았습니다.' }),
+
+    pick.why ? h('div', {}, h('div', { class: 'card-sub', text: '왜 먹히나' }), h('div', { class: 'draft-box', text: pick.why })) : null,
+    pick.applyPoint ? h('div', {}, h('div', { class: 'card-sub', text: '메이드빌딩 적용' }), h('div', { class: 'draft-box', text: pick.applyPoint })) : null,
+
+    h('div', { class: 'card-sub', text: '근거와 수치' }),
+    h('div', { class: 'ai-kv-grid' },
+      metric('좋아요', ev.likes),
+      metric('댓글', ev.comments),
+      metric('조회', ev.views),
+      metric('저장', ev.saves)),
+    h('div', { class: 'note-line' },
+      ev.account ? `계정 ${ev.account} · ` : '',
+      `신뢰도 ${ev.confidence || '미확인'}`,
+      ev.sourceLabel ? ` · ${ev.sourceLabel}` : ''),
+    h('div', { class: 'note-line' },
+      `수집 ${dateTimeLabel(pick.collectedAt)} · ${AI_PICK_SOURCE_LABEL}`),
+    ev.url ? h('div', { style: { wordBreak: 'break-all' } }, h('a', { href: ev.url, target: '_blank', rel: 'noopener noreferrer' }, ev.url)) : null,
+    h('div', { class: 'callout' }, h('span', { class: 'co-body' },
+      'AI가 고른 이유와 수치는 참고용입니다. 집행 전 원본을 1회 확인하고, 가격·수익률에는 산정 기준과 기준일을 함께 표기하세요(광고법 준수).')),
+
+    h('div', { class: 'row' },
+      h('button', { class: 'btn btn-primary', type: 'button', onclick: () => linkPickToPlan(pick, ctx) }, '이 포맷으로 기획하기'),
+      ev.url && !saved
+        ? h('button', { class: 'btn btn-gold', type: 'button', onclick: () => savePickAsReference(pick, ctx) }, '레퍼런스로 저장')
+        : null,
+      h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => closeDrawer() }, '닫기')));
+}
+
+async function savePickAsReference(pick, ctx) {
+  const ref = aiPickToReference(pick);
+  if (!ref) return;
+  const { id, ...payload } = ref;
+  const dup = findDuplicate(ctx.store.workspace.references, payload);
+  if (dup) {
+    toast('이미 저장된 레퍼런스입니다.', 'warn');
+    return;
+  }
+  await ctx.store.insert('references', { ...payload, id: nextId('ref', ctx.store.workspace.references) });
+  closeDrawer();
+  toast('저장한 레퍼런스로 담았습니다.', 'ok');
+}
+
+function openAiCriteria(ctx, ai) {
+  const summary = ai.summary;
+  openDrawer('AI 추천 기준',
+    h('div', { class: 'card-sub', text: '누가 고르나' }),
+    h('div', {}, `우동이(에이전트 뮤즈)가 인스타그램에서 상업용 빌딩·상가 매매/임대, 정책·세무 콘텐츠를 직접 조회해 형식 단위로 추립니다. 아래 데이터는 우동이 응답을 그대로 정형화한 것입니다.`),
+    summary?.curatorUrl
+      ? h('div', { class: 'note-line' }, h('a', { href: summary.curatorUrl, target: '_blank', rel: 'noopener noreferrer' }, '우동이 조사 스레드 열기'))
+      : null,
+
+    h('div', { class: 'card-sub', text: '수치를 읽는 법' }),
+    h('ul', { class: 'ai-rules' },
+      h('li', {}, '조회·저장 수는 인스타그램이 타 계정에 공개하지 않아 대부분 미확인입니다. 좋아요·댓글만 실제 게시물에서 확인한 값입니다.'),
+      h('li', {}, '신뢰도가 추정인 카드는 실제 게시물 수치가 아니라 형식 제안입니다.'),
+      h('li', {}, '숫자를 지어내지 않습니다. 값이 없으면 0이 아니라 미확인으로 표시합니다.')),
+
+    h('div', { class: 'card-sub', text: '갱신' }),
+    h('div', {},
+      `이번 배치 ${summary?.batchId || '—'} · ${dateTimeLabel(summary?.collectedAt)} 수집`,
+      summary?.nextRefreshAt ? ` · 다음 갱신 ${dateTimeLabel(summary.nextRefreshAt)}` : ''),
+    h('div', { class: 'note-line', text: '우동이가 새 큐레이션을 주면 docs/data/ai-picks.json 을 교체하고 [새로 고침]을 누르면 반영됩니다. 인스타 요청 제한 때문에 주 1회 갱신이 안전합니다.' }),
+
+    h('div', { class: 'card-sub', text: '쓸 때 주의' }),
+    h('div', {}, '형식 참고용입니다. 실제 매물에 적용할 때는 가격·면적·거래형태·층수 등 법정 명시사항과 수익률 산정 기준을 게시물 안에 표기해야 합니다. 지번은 동 단위+층수 원칙을 유지합니다.'));
+}
+
+/* ── 저장한 레퍼런스 ─────────────────────────────────────── */
+
+function renderSavedSection(ctx, ws, refs) {
   const tags = [...new Set(refs.flatMap((r) => r.tags || []))].sort();
   const filtered = refs.filter((r) => {
     if (ui.platform !== 'all' && r.platform !== ui.platform) return false;
@@ -24,55 +283,47 @@ export function renderReferences(root, ctx) {
     return true;
   });
 
-  mount(root,
-    h('div', { class: 'screen' },
-      h('div', { class: 'screen-head' },
-        h('h1', { text: '레퍼런스' }),
-        h('div', { class: 'head-actions' },
-          h('button', { class: 'btn', type: 'button', onclick: () => go('#/settings') }, '가져오기'),
-          h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openAddRef(ctx) }, '레퍼런스 추가'))),
+  return [
+    h('div', { class: 'filter-bar' },
+      h('div', { class: 'field grow' },
+        h('label', { for: 'ref-q', text: '검색' }),
+        h('input', {
+          id: 'ref-q', type: 'search', placeholder: '계정·문구·태그·메모',
+          value: ui.q,
+          oninput: (e) => { ui.q = e.target.value; filterCards(ws); },
+        })),
+      h('div', { class: 'field' },
+        h('label', { for: 'ref-platform', text: '채널' }),
+        h('select', { id: 'ref-platform', onchange: (e) => { ui.platform = e.target.value; ctx.rerender(); } },
+          h('option', { value: 'all', selected: ui.platform === 'all' }, '전체'),
+          h('option', { value: 'instagram', selected: ui.platform === 'instagram' }, 'Instagram'),
+          h('option', { value: 'youtube', selected: ui.platform === 'youtube' }, 'YouTube'))),
+      h('div', { class: 'field' },
+        h('label', { for: 'ref-tag', text: '태그' }),
+        h('select', { id: 'ref-tag', onchange: (e) => { ui.tag = e.target.value; ctx.rerender(); } },
+          h('option', { value: 'all', selected: ui.tag === 'all' }, '전체'),
+          tags.map((t) => h('option', { value: t, selected: ui.tag === t }, t)))),
+      h('div', { class: 'field' },
+        h('label', { for: 'ref-reuse', text: '재활용' }),
+        h('select', { id: 'ref-reuse', onchange: (e) => { ui.reuse = e.target.value; ctx.rerender(); } },
+          h('option', { value: 'all', selected: ui.reuse === 'all' }, '전체'),
+          Object.entries(REUSE_LABEL).map(([v, label]) => h('option', { value: v, selected: ui.reuse === v }, label))))),
 
-      h('div', { class: 'filter-bar' },
-        h('div', { class: 'field grow' },
-          h('label', { for: 'ref-q', text: '검색' }),
-          h('input', {
-            id: 'ref-q', type: 'search', placeholder: '계정·문구·태그·메모',
-            value: ui.q,
-            oninput: (e) => { ui.q = e.target.value; filterCards(ws); },
-          })),
-        h('div', { class: 'field' },
-          h('label', { for: 'ref-platform', text: '채널' }),
-          h('select', { id: 'ref-platform', onchange: (e) => { ui.platform = e.target.value; ctx.rerender(); } },
-            h('option', { value: 'all', selected: ui.platform === 'all' }, '전체'),
-            h('option', { value: 'instagram', selected: ui.platform === 'instagram' }, 'Instagram'),
-            h('option', { value: 'youtube', selected: ui.platform === 'youtube' }, 'YouTube'))),
-        h('div', { class: 'field' },
-          h('label', { for: 'ref-tag', text: '태그' }),
-          h('select', { id: 'ref-tag', onchange: (e) => { ui.tag = e.target.value; ctx.rerender(); } },
-            h('option', { value: 'all', selected: ui.tag === 'all' }, '전체'),
-            tags.map((t) => h('option', { value: t, selected: ui.tag === t }, t)))),
-        h('div', { class: 'field' },
-          h('label', { for: 'ref-reuse', text: '재활용' }),
-          h('select', { id: 'ref-reuse', onchange: (e) => { ui.reuse = e.target.value; ctx.rerender(); } },
-            h('option', { value: 'all', selected: ui.reuse === 'all' }, '전체'),
-            Object.entries(REUSE_LABEL).map(([v, label]) => h('option', { value: v, selected: ui.reuse === v }, label))))),
+    h('div', { class: 'toolbar', style: { marginBottom: '12px' } },
+      h('span', { style: { fontSize: '13px', fontWeight: '650', color: 'var(--navy)' } },
+        `${filtered.length}`, h('span', { style: { color: 'var(--muted)', fontWeight: '500' } }, ` / ${refs.length}건`)),
+      h('span', { class: 'spacer' }),
+      h('span', { class: 'note-line', text: sourceNote(ctx) })),
 
-      h('div', { class: 'toolbar', style: { marginBottom: '12px' } },
-        h('span', { style: { fontSize: '13px', fontWeight: '650', color: 'var(--navy)' } },
-          `${filtered.length}`, h('span', { style: { color: 'var(--muted)', fontWeight: '500' } }, ` / ${refs.length}건`)),
-        h('span', { class: 'spacer' }),
-        h('span', { class: 'note-line', text: sourceNote(ctx) })),
-
-      filtered.length
-        ? h('div', { class: 'ref-grid', id: 'ref-grid' }, filtered.map((ref) => {
-          const card = refCard(ref, ws, ctx);
-          card.dataset.search = [ref.accountLabel, ref.canonicalUrl, ref.hook?.first3sText, ref.hook?.visual, ref.memo, ...(ref.tags || [])].join(' ').toLowerCase();
-          return card;
-        }))
-        : emptyState('조건에 맞는 레퍼런스가 없습니다', '필터를 풀거나 새 레퍼런스를 추가하세요.',
-          h('button', { class: 'btn btn-gold', type: 'button', onclick: () => openAddRef(ctx) }, '레퍼런스 추가'))
-    )
-  );
+    filtered.length
+      ? h('div', { class: 'ref-grid', id: 'ref-grid' }, filtered.map((ref) => {
+        const card = refCard(ref, ws, ctx);
+        card.dataset.search = [ref.accountLabel, ref.canonicalUrl, ref.hook?.first3sText, ref.hook?.visual, ref.memo, ...(ref.tags || [])].join(' ').toLowerCase();
+        return card;
+      }))
+      : emptyState('조건에 맞는 레퍼런스가 없습니다', '필터를 풀거나 새 레퍼런스를 추가하세요.',
+        h('button', { class: 'btn btn-gold', type: 'button', onclick: () => openAddRef(ctx) }, '레퍼런스 추가')),
+  ];
 }
 
 /** 검색은 카드 표시 여부만 바꾼다(포커스 유지). */function filterCards() {
@@ -102,6 +353,7 @@ function refCard(ref, ws, ctx) {
     h('div', { class: 'ref-top' },
       badge(PLATFORM_LABEL[ref.platform] || ref.platform, 'ghost'),
       ref.source === UDONG_SOURCE ? badge(UDONG_SOURCE_LABEL, 'gold') : null,
+      ref.source === AI_PICK_SOURCE ? badge('AI 추천에서 저장', 'ghost') : null,
       h('span', { class: 'ref-account', text: ref.accountLabel || '계정 미상' }),
       badge(REUSE_LABEL[ref.reuseStatus] || ref.reuseStatus, ref.reuseStatus === 'planned' ? 'ok' : 'ghost')),
     ref.hook?.first3sText ? h('div', { class: 'ref-hook' }, `“${ref.hook.first3sText}”`) : h('div', { class: 'ref-hook', style: { color: 'var(--muted)' } }, '첫 3초 문구 미입력'),
