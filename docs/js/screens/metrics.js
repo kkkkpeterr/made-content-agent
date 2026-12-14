@@ -3,7 +3,6 @@ import { signed, dateTimeLabel, ymdLabel, ymdOf, todayYmd } from '../ui/format.j
 import {
   METRIC_DEFS, computeDelta, latestObservedDate, seriesForPost, sparkPaths, shiftYmd, ymdOfIso,
 } from '../domain/metrics.js';
-import { baseDateForRange } from '../domain/live.js';
 import { badge, emptyState, sectionTitle, formatBadge, FORMAT_LABEL, STAGE_LABEL } from '../ui/bits.js';
 import { openDrawer } from '../ui/toast.js';
 import { go } from '../router.js';
