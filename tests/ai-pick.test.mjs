@@ -23,7 +23,7 @@ test('추천 파일은 릴스 4건 + 캐러셀 3건과 출처 메타를 갖는�
   assert.equal(ai.picks.filter((p) => p.type === 'carousel').length, 3);
   assert.ok(ai.collectedAt);
   assert.match(ai.source, /우동이/);
-  assert.match(ai.sourceUrl, /^https:\/\/muse\.ai\/thread\//);
+  assert.equal(ai.sourceUrl, undefined, '비공개 뮤즈 스레드 주소는 공개 저장소에 넣지 않는다');
   for (const pick of ai.picks) {
     assert.ok(AI_PICK_TYPES.includes(pick.type), `${pick.id} type`);
     assert.ok(pick.category, `${pick.id} category`);
