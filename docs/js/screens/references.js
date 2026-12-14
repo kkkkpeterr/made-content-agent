@@ -97,7 +97,7 @@ function renderAiSection(ctx, ws, ai) {
         h('a', { class: `ai-type ${type === 'reel' ? 'is-on' : ''}`.trim(), href: typeHref('reel'), role: 'tab', 'aria-selected': type === 'reel' ? 'true' : 'false' },
           '릴스', h('span', { class: 'ai-type-count', text: formatNumber(counts.reel) })),
         h('a', { class: `ai-type ${type === 'carousel' ? 'is-on' : ''}`.trim(), href: typeHref('carousel'), role: 'tab', 'aria-selected': type === 'carousel' ? 'true' : 'false' },
-          '캐러셀 카드뉴스', h('span', { class: 'ai-type-count', text: formatNumber(counts.carousels) })),
+          '캐러셀 카드뉴스', h('span', { class: 'ai-type-count', text: formatNumber(counts.carousel) })),
         categories.length > 1
           ? h('span', { class: 'ai-type-spacer' }, h('select', {
             id: 'ai-category',
