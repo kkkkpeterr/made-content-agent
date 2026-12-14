@@ -27,6 +27,7 @@
   margin: 20px 0 10px;
 }
 .section-title > .row { flex: 0 0 auto; }
+.section-title > .row:last-child:not(:first-child) { margin-left: auto; }
 .section-title .hint { font-size: 12px; color: var(--muted); }
 
 /* ── 배지·칩 ───────────────────────────── */
