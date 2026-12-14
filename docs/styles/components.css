@@ -21,10 +21,12 @@
 }
 .section-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px 12px;
   margin: 20px 0 10px;
 }
+.section-title > .row { flex: 0 0 auto; }
 .section-title .hint { font-size: 12px; color: var(--muted); }
 
 /* ── 배지·칩 ───────────────────────────── */
@@ -397,6 +399,7 @@ table.data tbody tr:hover { background: #fffdf8; }
 @media (max-width: 767px) {
   .cal-day { min-height: 46px; padding: 4px; }
   .cal-day .ev-dot { width: 5px; height: 5px; }
+  .cal-count { display: none; }
 }
 
 /* ── 협업 ─────────────────────────────── */
