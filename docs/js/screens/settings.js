@@ -120,7 +120,7 @@ function slotRow(key, slot, label, ctx, withChannelId = false) {
     type: 'text',
     value: withChannelId ? (slot.channelId || '') : (slot.externalId || ''),
     placeholder: withChannelId ? 'UC… (비우면 미연결)' : '외부 계정 ID (비우면 미연결)',
-    'aria-label': `${label} ID`,
+    'aria-label': label,
     onchange: async (e) => {
       const value = e.target.value.trim() || null;
       if (withChannelId) {
