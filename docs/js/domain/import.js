@@ -1,4 +1,4 @@
-import {keys,put,now,canonical,duplicate,seen,formats,stages,kst} from './core.js'
+import {keys,put,canonical,duplicate,seen,formats,stages,kst} from './core.js'
 export const columns='id referenceId platform externalId url canonicalUrl accountLabel capturedAt views likes comments saves shares tags hookText hookVisual reuseStatus channelId postExternalId postId localDate metricScope definitionVersion sourceLabel baseRevision revision title format scheduledAt itemId baseItemRevision draftText kind'.split(' ')
 export function csv(text){
  const rows=[],cells=[]
@@ -31,7 +31,7 @@ export function envelope(d,w){
 }
 export function readJSON(d,w){
  envelope(d,w)
- const entries=types.flatMap(type=>(d[type]||[]).map(r=>({type,r})))
+ const entries=types.flatMap(type=>(d[type]||[]).map(r=>({type,r:r?.evidenceByMetric?{...r,sourceLabel:r.sourceLabel||d.evidence?.[r.evidenceByMetric.views]?.sourceLabel||d.source}:r})))
  return {entries,batchId:d.batchId}
 }
 function metrics(r){
@@ -54,7 +54,7 @@ function validSnapshot(r,w){
 }
 function importRow(w,type,r,batchId,n,choice){
  const id=r.id||r.referenceId||batchId+'-'+n
- check(str(id)&&(!('revision' in r)||integer(+r.revision)),'ID·버전 오류')
+ check((r.baseRevision==null||r.baseRevision===''||integer(+r.baseRevision)||+r.baseRevision===0)&&str(id)&&(!('revision' in r)||integer(+r.revision)),'ID·버전 오류')
  const old=w[type].find(x=>x.id===id)
  let next={...old,id},base=Number(r.baseRevision??r.revision??0)
  check(Number.isSafeInteger(base)&&base>=0,'기준 버전 오류')
@@ -79,7 +79,7 @@ function importRow(w,type,r,batchId,n,choice){
  next.id=same.id
  if(!old&&r.baseRevision==null)base=same.revision
  }
- check(str(r.sourceLabel)||r.evidenceByMetric,'관측 출처 누락')
+ check(str(r.sourceLabel),'관측 출처 누락')
  }else if(type==='contentItems'){
  check(str(r.title)&&w.channels.some(c=>c.id===r.channelId)&&Object.hasOwn(formats,r.format)&&time(r.scheduledAt),'채널·제목·포맷·예정일 확인')
  next={stage:'idea',ownerId:'',referenceIds:[],assetIds:[],taskIds:[],publishedAt:null,postId:null,...next,title:r.title,channelId:r.channelId,format:r.format,scheduledAt:r.scheduledAt}
@@ -95,7 +95,7 @@ function importRow(w,type,r,batchId,n,choice){
  if(choice.action===0)return {status:'유지'}
  if(choice.action===2){
  check(['references','contentItems'].includes(type),'고유 관측·작업은 복사 불가')
- next.id=batchId+'-copy-'+n
+ next.id=batchId+'-copy-'+n;check(!w[type].some(x=>x.id===next.id),'복사본 ID 중복')
  if(type==='references')next.externalId=null
  else Object.assign(next,{taskIds:[],stage:'idea',postId:null,publishedAt:null,publishedUrl:null})
  }
@@ -104,12 +104,13 @@ function importRow(w,type,r,batchId,n,choice){
  if(type==='metricSnapshots'||type==='references'){
  const key='import-'+batchId+'-'+n
  w.evidence[key]={origin:'import',status:'추정',sourceLabel:str(r.sourceLabel)?r.sourceLabel:'가져오기',sourceUrl:null,asOf:r.capturedAt}
- next.evidenceByMetric=Object.fromEntries(keys.map(k=>[k,key]))
+ next.evidenceByMetric=Object.fromEntries(keys.map(k=>[k,(next.values||next.metrics)[k]==null&&w.evidence[existing?.evidenceByMetric?.[k]]?.reason==='UNSUPPORTED'?existing.evidenceByMetric[k]:key]))
  }
  put(w,type,next,existing?.revision||0)
  return {status:existing?'갱신':'신규'}
 }
-export function apply(w,batch,choices={}){
+export function apply(target,batch,choices={}){
+ const w=structuredClone(target)
  const {entries,batchId}=batch
  if(seen(w,batchId))return {duplicate:true,rows:[]}
  const rows=entries.map(({type,r,error},i)=>{
@@ -119,14 +120,15 @@ export function apply(w,batch,choices={}){
  }catch(e){return {i,type,r,status:'실패',reason:e.message}}
  })
  if(rows.some(x=>['신규','갱신','유지'].includes(x.status))&&!rows.some(x=>x.status==='충돌'))(w.batches??=[]).push(batchId)
+ if(!rows.some(x=>x.status==='충돌'))Object.assign(target,w)
  return {rows}
 }
 export function restore(d,w){
  envelope(d,w)
- check(d.evidence&&typeof d.evidence==='object'&&!Array.isArray(d.evidence)&&Array.isArray(d.batches??[])&&d.channels.length===3,'백업 구조 오류')
+ check(!/\"(?:api[_-]?key|access[_-]?token|password|secret|phone|email|address)\"\s*:/i.test(JSON.stringify(d)),'민감 열을 제거하세요');check(d.evidence&&typeof d.evidence==='object'&&!Array.isArray(d.evidence)&&Array.isArray(d.batches??[])&&d.channels.length===3,'백업 구조 오류')
  for(const type of [...types,'channels','posts','assets']){
  const ids=new Set()
- for(const r of d[type]){
+ check(Array.isArray(d[type]),'백업 배열 오류'); for(const r of d[type]){
  check(str(r.id)&&!ids.has(r.id)&&integer(r.revision)&&time(r.updatedAt),'잘못된 레코드 '+type)
  ids.add(r.id)
  }

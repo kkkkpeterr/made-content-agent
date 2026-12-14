@@ -3,7 +3,7 @@ import {keys,labels,number,canonical,duplicate,put,kst,now} from '../domain/core
 import {el,row,btn,card,heading,render,modal,tag,field,form,save,diff} from '../ui/dom.js'
 import {detail} from './pipeline.js'
 const platforms={instagram:'Instagram',youtube:'YouTube'},statuses={none:'미사용',planned:'기획 중',used:'사용 완료'}
-const filters=['','','','']
+const filters=['','','',''];let query=''
 function edit(r={}){
  const p=field('채널',r.platform||'instagram',platforms),url=field('URL',r.canonicalUrl,'url',true),ext=field('외부 ID',r.externalId),account=field('계정',r.accountLabel,'text',true)
  const date=field('캡처 시각 (KST)',kst(r.capturedAt||now()),'datetime-local',true),nums=[0,1,3].map(i=>{const n=field(labels[i],r.metrics?.[keys[i]],'number');n.min=0;return n})
@@ -29,8 +29,11 @@ export function references(){
  f.onchange=()=>{filters[i]=f.value;render()}
  return f.box
  })
- const list=all.filter(r=>[r.platform,r.accountLabel,r.tags,r.reuseStatus].every((v,i)=>!filters[i]||[v].flat().includes(filters[i])))
- return el('div.stack',row(btn('+ 수동 추가',()=>edit(),true),btn('가져오기',()=>location.hash='#/settings'),...fields),
+ const search=field('검색',query,'search')
+ search.onsearch=()=>{query=search.value.trim();render()}
+ search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();query=search.value.trim();render()}}
+ const list=all.filter(r=>[r.accountLabel,r.canonicalUrl,r.memo,r.hook.first3sText,r.hook.visual,...r.tags].join(' ').toLowerCase().includes(query.toLowerCase())&&[r.platform,r.accountLabel,r.tags,r.reuseStatus].every((v,i)=>!filters[i]||[v].flat().includes(filters[i])))
+ return el('div.stack',row(btn('+ 수동 추가',()=>edit(),true),btn('가져오기',()=>location.hash='#/settings'),...fields,search.box,btn('검색 적용',()=>{query=search.value.trim();render()})),
  !list.length&&'일치하는 자료가 없습니다. 필터를 바꾸거나 수동 추가하세요.',
  el('div.grid',list.map(r=>card(row(tag(platforms[r.platform]),tag(statuses[r.reuseStatus]),kst(r.capturedAt).slice(0,10)),heading(r.accountLabel),el('small',r.canonicalUrl),el('p',row([0,1,3].map(i=>labels[i]+' '+number(r.metrics[keys[i]],data.evidence[r.evidenceByMetric?.[keys[i]]]?.reason)))),el('b','첫 3초 · ',r.hook.first3sText),el('p',r.hook.visual),row(r.tags.map(t=>tag('#'+t))),el('p.muted','메모 · ',r.memo),row(btn('편집',()=>edit(r)),btn('우리 콘텐츠에 연결',()=>detail(undefined,false,r),true))))))
 }

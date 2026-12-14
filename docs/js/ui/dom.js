@@ -74,7 +74,10 @@ export async function save(edit,msg='저장했습니다'){
  const copy={...r,id:uid()}
  if(type==='contentItems')Object.assign(copy,{taskIds:[],postId:null,stage:'idea',publishedAt:null,publishedUrl:null})
  if(type==='references')copy.externalId=null
- save(w=>put(w,type,i===2?copy:r,i===2?0:current.revision))
+ save(w=>{
+ for(const asset of e.added||[])put(w,'assets',asset)
+ put(w,type,i===2?copy:r,i===2?0:current.revision)
+ })
  })
  }
 }

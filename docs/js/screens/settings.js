@@ -47,7 +47,8 @@ async function mapping(file,out){
  headers=head.map(s=>s.trim())
  if(new Set(headers).size!==headers.length)throw Error('중복 헤더')
  rows=body.map(cells=>Object.fromEntries(headers.map((h,i)=>[h,cells[i]])))
- const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
+ const bytes=new TextEncoder().encode(text)
+ const hash=crypto.subtle?await crypto.subtle.digest('SHA-256',bytes):new Uint32Array([bytes.reduce((a,b)=>Math.imul(a^b,16777619),2166136261),bytes.length]).buffer
  batch={schemaVersion:'1.0.0',workspaceId:data.workspaceId,source:'csv',exportedAt:now(),timezone:'Asia/Seoul',isSynthetic:true,batchId:rows[0]?.batchId||'csv-'+Array.from(new Uint8Array(hash)).join('-'),entries:body.map(c=>({error:c.length!==headers.length?'열 개수 불일치':null}))}
  }
  if(!rows.length)throw Error('가져올 행이 없습니다.')
@@ -60,9 +61,11 @@ async function mapping(file,out){
  function update(){
  const entries=rows.map((r,i)=>{
  const entry=batch.entries[i],values=Object.fromEntries(fields.filter(f=>f.value&&Object.hasOwn(r,f.original)).map(f=>[f.value,r[f.original]]))
- if(json&&entry.r?.evidenceByMetric)values.evidenceByMetric=entry.r.evidenceByMetric
+ if(!json&&r.batchId&&r.batchId!==batch.batchId)return {...entry,r:values,error:'batchId 불일치'}
  return {...entry,type:json?entry.type:type.value,r:values}
  })
+ const selected=fields.map(f=>f.value).filter(Boolean)
+ if(new Set(selected).size!==selected.length){result.textContent='같은 열을 두 번 지정할 수 없습니다.';return}
  preview(result,{...batch,entries})
  }
  for(const f of [...fields,type])f.onchange=update
@@ -83,6 +86,6 @@ export function settings(){
  return form([row(c.label,tag('미연결')),id],()=>save(w=>put(w,'channels',{...c,externalId:id.value.trim()||null})))
  }))),card(heading('가져오기'),input.box,out),card(heading('백업 및 복원'),btn('전체 백업',backup),form([file],async()=>{
  const d=restore(JSON.parse(await file.files[0].text()),data)
- if(confirm('현재 작업 공간 전체를 백업으로 교체할까요?'))await save(w=>{for(const k of Object.keys(w))delete w[k];Object.assign(w,structuredClone(d))},'복원했습니다')
+ if(confirm('현재 작업 공간 전체를 백업으로 교체할까요?'))await save(w=>{for(const k of Object.keys(w))delete w[k];for(const k of ['channels','posts','metricSnapshots','contentItems','references','assets','handoffs','evidence','batches','workspaceId','schemaVersion','isSynthetic','exportedAt','timezone','source','batchId'])if(Object.hasOwn(d,k))w[k]=structuredClone(d[k])},'복원했습니다')
  },'복원')))
 }

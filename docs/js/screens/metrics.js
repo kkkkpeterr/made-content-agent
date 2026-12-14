@@ -26,14 +26,15 @@ export function metrics(show){
  const history=snapshots.filter(s=>s.postId===p.id)
  const last=history[0],at=d=>history.find(s=>s.localDate===d&&s.definitionVersion===last?.definitionVersion)
  const b=at(end),a=at(start)
- const deltas=keys.map(k=>change(a,b,k,days))
+ const stale=(s,k)=>data.evidence[s?.evidenceByMetric?.[k]]?.reason==='STALE'
+ const deltas=keys.map(k=>stale(a,k)||stale(b,k)?null:change(a,b,k,days))
  function display(i){
  const k=keys[i],reason=data.evidence[last?.evidenceByMetric?.[k]]?.reason
  return deltas[i]?signed(deltas[i].delta):number(null,reason)
  }
  const item=data.contentItems.find(x=>x.postId===p.id)
  const open=()=>modal(p.title,el('p',p.url),el('p','마지막 누적값 · ',kst(last?.capturedAt),' KST'),keys.map((k,i)=>el('p',labels[i],' ',number(last?.values[k],data.evidence[last?.evidenceByMetric?.[k]]?.reason))),item&&btn('연결된 기획 카드',()=>detail(item,show)))
- return {deltas,display,cells:[el('div',btn(p.title,open),last&&last.localDate!==end&&el('p','이전 관측 ',last.localDate,' · 조회 ',number(last.values.views))),...labels.slice(0,4).map((_,i)=>display(i)),end&&chart(Array.from({length:days+1},(_,i)=>at(shift(start,i))?.values.views))]}
+ return {deltas,display,cells:[el('div',btn(p.title,open),last&&(last.localDate!==end||keys.some(k=>stale(last,k)))&&el('p','이전 관측 ',last.localDate,' · 조회 ',number(last.values.views))),...labels.slice(0,4).map((_,i)=>display(i)),end&&chart(Array.from({length:days+1},(_,i)=>at(shift(start,i))?.values.views))]}
  })
  const columns=['게시물',...labels.slice(0,4),'누적 조회 추이']
  return el('div.stack',row(data.channels.map((x,i)=>btn(x.label,()=>{index=i;render()},index===i))),

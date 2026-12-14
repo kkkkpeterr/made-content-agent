@@ -71,3 +71,19 @@ GitHub Pages → `main` 브랜치 `/docs` 폴더. `.nojekyll` 포함, 모든 경
 ---
 
 가짜 데이터 데모입니다. 실계정 연결·데이터 수집·게시 실행은 이 단계에 포함되지 않습니다.
+
+## 검증 및 예제 파일
+
+저장소 루트에서 Node.js 22.18 이상으로 `node --test`를 실행합니다. 별도 설치 단계는 없습니다. 최초 실행 시에만 샘플을 저장합니다. 기존 작업을 유지하며 초기 상태를 검수하려면 별도 브라우저 프로필을 사용하세요.
+
+설정에서 아래 UTF-8 CSV를 선택하면 신규 1건과 잘못된 URL 1건을 확인할 수 있습니다. 실패 CSV에서 사유를 확인하고 URL을 수정한 뒤 다시 선택하세요. CSV에 batchId가 없으면 파일 내용으로 식별합니다.
+
+```csv
+referenceId,platform,url,accountLabel,capturedAt,views,likes,saves,tags,hookText,hookVisual,reuseStatus
+sample-a,instagram,https://example.invalid/demo-a,가상 A,2026-12-14T01:00:00Z,120,0,,입지,역까지 몇 분일까요?,지도 확대,none
+sample-b,instagram,http://example.invalid/demo-b,가상 B,2026-12-14T01:00:00Z,220,2,,임장,입구 확인,정면,none
+```
+
+JSON 가져오기는 설계서 ③의 가상 엔벌로프와 새 batchId에 references, metricSnapshots, contentItems, handoffs 중 필요한 배열을 넣습니다. 갱신할 때는 현재 revision을 baseRevision에 넣습니다. 성과 CSV는 기존 게시물의 channelId와 postExternalId, localDate, capturedAt, metricScope(`media.lifetime.observed`), definitionVersion, sourceLabel 및 지표 열을 사용합니다. 일정 가져오기는 제목·채널·포맷·예정일만 반영합니다. 카피 초안은 기존 요청 ID와 itemId, baseItemRevision, draftText를 지정합니다.
+
+전체 복원은 가져오기와 달리 현재 브라우저의 작업 공간을 교체합니다. 먼저 전체 백업을 받으세요. 파일 참조는 HTTPS 주소로 저장하며 실제 접근 권한이나 원격 파일 존재 여부는 검사하지 않습니다. 발표 모드는 같은 기기에서 화면을 보여주는 용도입니다.

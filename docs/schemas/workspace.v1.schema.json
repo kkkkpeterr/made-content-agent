@@ -1,0 +1,491 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MADE Stage 1 synthetic workspace",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "workspaceId",
+    "timezone",
+    "isSynthetic",
+    "source",
+    "batchId",
+    "exportedAt",
+    "channels",
+    "references",
+    "posts",
+    "metricSnapshots",
+    "contentItems",
+    "assets",
+    "handoffs",
+    "evidence"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "workspaceId": {
+      "type": "string"
+    },
+    "timezone": {
+      "const": "Asia/Seoul"
+    },
+    "isSynthetic": {
+      "const": true
+    },
+    "source": {
+      "type": "string"
+    },
+    "batchId": {
+      "type": "string"
+    },
+    "exportedAt": {
+      "type": "string"
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "platform",
+          "role",
+          "label",
+          "externalId",
+          "updatedAt",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "platform",
+          "externalId",
+          "canonicalUrl",
+          "accountLabel",
+          "capturedAt",
+          "metrics",
+          "hook",
+          "tags",
+          "memo",
+          "reuseStatus",
+          "updatedAt",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "canonicalUrl": {
+            "type": "string"
+          },
+          "accountLabel": {
+            "type": "string"
+          },
+          "capturedAt": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "evidenceByMetric": {
+            "type": "object"
+          },
+          "hook": {
+            "type": "object"
+          },
+          "tags": {
+            "type": "array"
+          },
+          "memo": {
+            "type": "string"
+          },
+          "reuseStatus": {
+            "type": "string",
+            "enum": [
+              "none",
+              "planned",
+              "used"
+            ]
+          },
+          "evidenceRef": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "posts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "channelId",
+          "externalId",
+          "format",
+          "title",
+          "publishedAt",
+          "url",
+          "updatedAt",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "evidenceRef": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "metricSnapshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "postId",
+          "localDate",
+          "capturedAt",
+          "metricScope",
+          "definitionVersion",
+          "values",
+          "updatedAt",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "postId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "localDate": {
+            "type": "string"
+          },
+          "capturedAt": {
+            "type": "string"
+          },
+          "metricScope": {
+            "type": "string"
+          },
+          "definitionVersion": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object"
+          },
+          "evidenceByMetric": {
+            "type": "object"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "contentItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "channelId",
+          "format",
+          "title",
+          "stage",
+          "ownerId",
+          "scheduledAt",
+          "publishedAt",
+          "postId",
+          "referenceIds",
+          "assetIds",
+          "taskIds",
+          "updatedAt",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "idea",
+              "script_shoot",
+              "editing",
+              "scheduled",
+              "published"
+            ]
+          },
+          "ownerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scheduledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referenceIds": {
+            "type": "array"
+          },
+          "assetIds": {
+            "type": "array"
+          },
+          "taskIds": {
+            "type": "array"
+          },
+          "evidenceRef": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "access",
+          "url",
+          "updatedAt",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "access": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "evidenceRef": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "itemId",
+          "kind",
+          "from",
+          "to",
+          "status",
+          "inputRefs",
+          "baseItemRevision",
+          "output",
+          "approval",
+          "updatedAt",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "inputRefs": {
+            "type": "array"
+          },
+          "baseItemRevision": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "object"
+          },
+          "approval": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "evidenceRef": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object"
+    }
+  }
+}

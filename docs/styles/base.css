@@ -64,3 +64,14 @@ h1{font-size:24px;margin:16px 0}
 header{font-size:12px}
 .calendar{gap:0;overflow:auto;grid-template-columns:repeat(7,minmax(44px,1fr))}
 }
+button{min-width:44px}
+nav a{min-height:44px}
+@media(max-width:767px){
+.row>label{flex:1 1 130px}
+td:first-child button{max-width:75%}
+}
+@media print{
+aside,header,#notice{display:none}
+main{margin:0}
+article{break-inside:avoid}
+}

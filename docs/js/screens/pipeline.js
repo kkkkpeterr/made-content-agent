@@ -31,7 +31,7 @@ export function detail(x,show=false,ref){
  })
  const referenceIds=Array.from(refs.selectedOptions,o=>o.value)
  const next={...x,title:title.value,channelId:ch.value,format:fmt.value,stage:stage.value,ownerId:owner.value,scheduledAt:utc(date),publishedAt:utc(published),publishedUrl:url.value?canonical(url.value):null,referenceIds,assetIds,blockedReason:reason.value,draftText:copy.value}
- put(w,'contentItems',next)
+ try{put(w,'contentItems',next)}catch(e){e.added=added;throw e}
  added.forEach(a=>put(w,'assets',a))
  for(const r of w.references.filter(r=>referenceIds.includes(r.id))){
  const status=next.stage==='published'?'used':r.reuseStatus==='none'?'planned':r.reuseStatus

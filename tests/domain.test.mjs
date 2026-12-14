@@ -37,3 +37,21 @@ test('외부 ID 우선, 쿼리 정규화 및 CSV 인용',()=>{
  assert.equal(canonical('https://example.invalid/watch?si=1&v=2#t'),'https://example.invalid/watch?v=2')
  assert.deepEqual(csv('a,b\r\n"1,2","3""4"'),[['a','b'],['1,2','3"4']])
 })
+test('충돌 미해결 배치는 부분 적용하지 않고 해결 후 메모를 보존',()=>{
+ const w=fixture(),original=w.references[0]
+ const first={...w.references[1],id:'fresh',canonicalUrl:'https://example.invalid/new'}
+ const edited={...original,baseRevision:0,accountLabel:'변경',memo:'외부 메모'}
+ const batch={batchId:'conflict',entries:[first,edited].map(r=>({r,type:'references'}))}
+ assert.equal(apply(w,batch).rows[1].status,'충돌')
+ assert.equal(w.references.length,2)
+ assert.equal(apply(w,batch,{1:{revision:1,action:1}}).rows[1].status,'갱신')
+ assert.equal(w.references[0].memo,original.memo)
+ assert.equal(w.references.length,3)
+})
+test('같은 관측 자연키의 오래된 값은 거부하고 최신 값만 반영',()=>{
+ const w=fixture()
+ const update={...a,sourceLabel:'가상 출처',capturedAt:'2026-12-07T02:00:00Z'}
+ const batch={batchId:'latest',entries:[{type:'metricSnapshots',r:update}]}
+ assert.equal(apply(w,batch).rows[0].status,'갱신')
+ assert.equal(apply(w,{...batch,batchId:'older'}).rows[0].status,'실패')
+})
