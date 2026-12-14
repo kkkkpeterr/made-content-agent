@@ -2,6 +2,7 @@ import { idbGet, idbSet, idbClear } from './indexed-db.js';
 import { applyEdit, nextId, nowIso } from '../domain/merge.js';
 import { fetchLiveYoutube, applyLiveYoutube } from '../adapters/youtube-live.js';
 import { fetchUdongReferences, applyUdongReferences } from '../adapters/udong-references.js';
+import { fetchAiPicks, applyAiPicks } from '../adapters/ai-picks.js';
 
 const KEY = 'workspace';
 
@@ -15,6 +16,9 @@ export const store = {
   liveError: null,
   udong: null, // 우동이 저장 보관함 연동 요약(없으면 null)
   udongError: null,
+  aiPicks: null, // 우동이 큐레이션 AI 추천(없으면 null)
+  aiPicksError: null,
+  aiPicksLoadedAt: null, // 마지막으로 성공한 시각(실패해도 이전 카드는 유지)
 
   subscribe(fn) {
     listeners.add(fn);
@@ -40,6 +44,7 @@ export const store = {
     }
     await this.refreshLive();
     await this.refreshUdong();
+    await this.refreshAiPicks();
     return this.state;
   },
 
@@ -87,6 +92,25 @@ export const store = {
     }
   },
 
+  /** 우동이 큐레이션 추천 파일을 다시 읽는다. 실패해도 직전에 읽은 카드는 지우지 않는다. */
+  async refreshAiPicks() {
+    const res = await fetchAiPicks();
+    if (!res.ok) {
+      this.aiPicksError = res.reason;
+      return { ok: false, reason: res.reason };
+    }
+    try {
+      const { picks, summary } = applyAiPicks(res.data);
+      this.aiPicks = { picks, summary };
+      this.aiPicksError = null;
+      this.aiPicksLoadedAt = new Date().toISOString();
+      return { ok: true, summary };
+    } catch (err) {
+      this.aiPicksError = err?.message || '적용 실패';
+      return { ok: false, reason: this.aiPicksError };
+    }
+  },
+
   async persist() {
     if (!this.state) return false;
     const ok = await idbSet(KEY, this.state);
@@ -101,6 +125,7 @@ export const store = {
     this.seededFrom = '가짜 fixture';
     await this.refreshLive();
     await this.refreshUdong();
+    await this.refreshAiPicks();
     await this.persist();
     this.notify();
   },

@@ -46,6 +46,16 @@ node scripts/fetch-youtube.mjs --dry-run -v    # 파일 없이 결과만 확인
 - **저장·공유 수** — 유튜브 미제공 지표라 `미지원`.
 - **구독자 수** — 유튜브가 `5.05천명`처럼 반올림해 표시하므로 근사값(`subscribersApproximate: true`). 키가 있으면 정확한 값으로 대체됩니다.
 
+## 레퍼런스 탭 — AI 추천 (우동이 큐레이션)
+
+레퍼런스 탭은 `✦ AI 추천`과 `저장한 레퍼런스` 두 보기로 나뉩니다. AI 추천은 **우동이(에이전트 뮤즈, muse.ai)** 가 인스타그램에서 조회한 상업용 빌딩·상가·정책 콘텐츠를 **형식 단위**로 정리한 카드입니다.
+
+- 파일: [`docs/data/ai-picks.json`](docs/data/ai-picks.json) — 우동이 응답을 그대로 정형화한 배치(`batchId`)와 7건(릴스 4 · 캐러셀 3)
+- 카드: 형식 아이콘(9:16 / 4:5) · 훅 문구 · **훅 → 본문 → CTA 3단계** · 왜 먹히나 · 메이드빌딩 적용 포인트 · 태그 · 근거(계정·좋아요·댓글·신뢰도)
+- 필터: 릴스 / 캐러셀 (해시에 남아 뒤로가기 유지) · 카테고리 · [이 포맷으로 기획하기](기획 카드 생성) · [레퍼런스로 저장](실제 게시물 URL이 있을 때)
+- 수치 원칙: 조회·저장 수는 인스타가 타 계정에 비공개라 `미확인(null)`. 좋아요·댓글만 실제 게시물에서 확인한 값이고, 근거가 없는 형식 카드는 `추정`으로 표시합니다.
+- 갱신: 우동이가 새 큐레이션을 주면 `docs/data/ai-picks.json`만 교체하고 AI 추천 탭의 [새로 고침]을 누르면 됩니다(인스타 요청 제한 때문에 주 1회 권장).
+
 ## 이 레포에 있는 것
 
 정적 웹앱 한 벌(HTML/CSS/바닐라 JS, ES Modules, 빌드 없음), 가짜 데모 데이터(`docs/fixtures/workspace.demo.json`), **유튜브 실측 스냅샷**(`docs/data/youtube-live.json`), 수집 스크립트.
@@ -106,13 +116,13 @@ docs/
 │  ├─ app.js                  부트스트랩·라우터 연결
 │  ├─ router.js               해시 라우팅
 │  ├─ screens/{metrics,references,pipeline,collab,settings}.js
-│  ├─ domain/{normalize,validate,metrics,merge,import,live}.js
+│  ├─ domain/{normalize,validate,metrics,merge,import,live,udong,ai-pick}.js
 │  ├─ store/{indexed-db,backup}.js
-│  ├─ adapters/{mock,udong-import,youtube,youtube-live,meta}.js
+│  ├─ adapters/{mock,udong-import,udong-references,youtube,youtube-live,ai-picks,meta}.js
 │  └─ ui/{dom,format,toast}.js
 ├─ schemas/workspace.v1.schema.json
 ├─ fixtures/workspace.demo.json
-└─ data/youtube-live.json     유튜브 실측 스냅샷(Actions가 매일 갱신)
+└─ data/                      youtube-live.json(유튜브 실측) · udong-references.json(우동이 저장 보관함) · ai-picks.json(우동이 AI 추천)
 scripts/
 ├─ fetch-youtube.mjs          수집 CLI
 └─ lib/youtube-parse.mjs      RSS·채널·동영상 탭·시청 페이지 파서 + 히스토리/변화량(순수 함수)
