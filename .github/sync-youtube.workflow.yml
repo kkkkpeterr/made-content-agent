@@ -31,6 +31,8 @@ jobs:
       - name: Collect YouTube public data
         env:
           YT_CHANNEL_ID: UCBrdNss5PCepvYU1o9ubysw
+          # 선택: 저장소 시크릿 YT_API_KEY 가 있으면 댓글 수·정확한 구독자 수까지 채웁니다(없으면 키 없이 동작).
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
         run: node scripts/fetch-youtube.mjs --max "${{ inputs.max || '20' }}"
 
       - name: Validate snapshot

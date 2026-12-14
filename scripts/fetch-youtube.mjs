@@ -76,9 +76,65 @@ async function politePause() {
   await sleep(320 + Math.floor(Math.random() * 380));
 }
 
+/**
+ * 선택 보강: YT_API_KEY 가 있으면 Data API 로 댓글 수·정확한 구독자 수를 채운다.
+ * 키가 없으면 호출하지 않으므로 기본 수집은 키 없이도 그대로 돈다.
+ */
+async function enrichWithApiKey({ apiKey, videos, warnings }) {
+  const get = async (url) => {
+    const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body?.error?.message || `HTTP ${res.status}`);
+    return body;
+  };
+
+  const channel = {};
+  const chRes = await get(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${CHANNEL_ID}&key=${apiKey}`);
+  const stats = chRes.items?.[0]?.statistics;
+  if (stats) {
+    if (stats.subscriberCount != null) {
+      channel.subscribers = Number(stats.subscriberCount);
+      channel.subscribersApproximate = false;
+      channel.subscribersText = `구독자 ${Number(stats.subscriberCount).toLocaleString('ko-KR')}명`;
+    }
+    if (stats.videoCount != null) {
+      channel.videoCount = Number(stats.videoCount);
+      channel.videoCountText = `동영상 ${Number(stats.videoCount).toLocaleString('ko-KR')}개`;
+    }
+    if (stats.viewCount != null) {
+      channel.totalViews = Number(stats.viewCount);
+      channel.totalViewsText = `조회수 ${Number(stats.viewCount).toLocaleString('ko-KR')}회`;
+    }
+  }
+
+  const ids = videos.map((v) => v.videoId);
+  let comments = 0;
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const res = await get(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${chunk.join(',')}&key=${apiKey}`);
+    for (const item of res.items || []) {
+      const video = videos.find((v) => v.videoId === item.id);
+      if (!video || !item.statistics) continue;
+      const st = item.statistics;
+      if (st.viewCount != null) video.views = Number(st.viewCount);
+      if (st.likeCount != null) video.likes = Number(st.likeCount);
+      if (st.commentCount != null) {
+        video.comments = Number(st.commentCount);
+        video.commentsStatus = 'observed';
+        comments += 1;
+      }
+    }
+    await sleep(200);
+  }
+  if (!comments) warnings.push('Data API 응답에 댓글 수가 없습니다(댓글 사용 중지 영상일 수 있습니다).');
+
+  return { channel, comments, subscribers: channel.subscribers ?? null };
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const warnings = [];
+  const apiKey = process.env.YT_API_KEY || '';
 
   log(`RSS 수집: ${CHANNEL_ID}`);
   const rssRes = await request(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`);
@@ -215,6 +271,19 @@ async function main() {
   // 최신순 정렬(게시일 없으면 뒤로)
   videos.sort((a, b) => String(b.publishedYmd || '').localeCompare(String(a.publishedYmd || '')));
 
+  /* 선택: YouTube Data API 키가 있으면 댓글 수·정확한 구독자 수까지 채운다.
+     키가 없어도 수집은 그대로 동작한다(댓글은 미확인). */
+  let apiStats = null;
+  if (apiKey) {
+    try {
+      apiStats = await enrichWithApiKey({ apiKey, videos, about, warnings });
+      if (apiStats.channel) about = { ...(about || {}), ...apiStats.channel };
+      log(`Data API 보강: 댓글 ${apiStats.comments}개 · 구독자 ${apiStats.subscribers ?? '—'}`);
+    } catch (err) {
+      warnings.push(`Data API 보강 실패(키를 확인해 주세요): ${err.message}`);
+    }
+  }
+
   const now = new Date();
   const collectedAt = now.toISOString();
   const localDate = ymdFromIso(collectedAt);
@@ -269,11 +338,15 @@ async function main() {
       { id: 'grid', label: '동영상 탭', url: `${CHANNEL_URL}/videos`, gives: '재생시간·보충 영상 ID' },
       { id: 'shorts', label: '쇼츠 경로 응답', url: 'https://www.youtube.com/shorts/{id}', gives: '쇼츠/롱폼 구분' },
       { id: 'watch', label: '시청 페이지', url: 'https://www.youtube.com/watch?v={id}', gives: 'RSS 누락값 보완' },
+      ...(apiStats ? [{ id: 'data-api', label: 'YouTube Data API (선택)', url: 'https://www.googleapis.com/youtube/v3/videos?part=statistics', gives: '댓글 수·정확한 구독자 수' }] : []),
     ],
+    apiKeyUsed: Boolean(apiStats),
     limitations: [
-      '댓글 수: 유튜브가 비로그인 페이지에 댓글 수를 노출하지 않아 미확인(null) 처리합니다. Data API 키를 붙이면 채울 수 있습니다.',
+      apiStats
+        ? '댓글 수는 YouTube Data API(키)로 수집했습니다. 저장·공유 수는 유튜브가 제공하지 않는 지표입니다(미지원).'
+        : '댓글 수: 유튜브가 비로그인 페이지에 댓글 수를 노출하지 않아 미확인(null) 처리합니다. YT_API_KEY를 넣으면 자동으로 채워집니다.',
       '저장·공유 수: 유튜브가 제공하지 않는 지표입니다(미지원).',
-      '구독자 수: 유튜브가 5.05천명처럼 반올림해 표시하므로 근사값입니다.',
+      apiStats ? '구독자 수: Data API의 정확한 값입니다.' : '구독자 수: 유튜브가 5.05천명처럼 반올림해 표시하므로 근사값입니다.',
       '조회·좋아요는 누적(lifetime) 값이며, 수집 시점 기준입니다.',
     ],
     stats: {
