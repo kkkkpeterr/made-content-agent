@@ -55,7 +55,7 @@ function render() {
     if (!target) return;
     const fn = SCREENS[route.id] || SCREENS.metrics;
     fn(target, ctx);
-    document.title = `${route.long} · MADE 콘텐츠 에이전트 (데모)`;
+    document.title = `${route.long} · MADE 콘텐츠 에이전트`;
     if (window.scrollY > 0 && target.dataset.lastRoute !== route.id) {
       window.scrollTo({ top: 0 });
     }

@@ -15,6 +15,7 @@ let jsonPreview = null;
 export function renderSettings(root, ctx) {
   const ws = ctx.store.workspace;
   const slots = ws.settings?.slots || {};
+  const live = ctx.store.live || null;
 
   mount(root,
     h('div', { class: 'screen' },
@@ -29,12 +30,33 @@ export function renderSettings(root, ctx) {
           h('section', { class: 'card' },
             h('div', { class: 'card-head' },
               h('h2', { text: '계정 슬롯' }),
-              badge('전부 미연결', 'warn')),
+              live ? badge('유튜브 실측 연결', 'ok') : badge('전부 미연결', 'warn')),
             h('div', { class: 'card-sub', style: { marginBottom: '6px' } },
-              '1단계는 계정을 연결하지 않습니다. 라벨·채널 ID만 적고 외부 호출은 하지 않습니다.'),
+              '유튜브는 공개 페이지 자동 수집(읽기 전용)으로 연결되어 있습니다. 인스타 2채널은 아직 데모 상태입니다. API 키는 쓰지 않습니다.'),
             slotRow('ig-brand', slots['ig-brand'] || {}, 'instagram 계정', ctx),
             slotRow('ig-listing', slots['ig-listing'] || {}, '매물 계정', ctx),
-            slotRow('youtube', slots.youtube || {}, 'YouTube 채널 ID (선택)', ctx, true)),
+            slotRow('youtube', slots.youtube || {}, 'YouTube 채널 ID', ctx, true),
+
+            live ? h('div', { class: 'note-line', style: { marginTop: '10px' } },
+              `유튜브 채널 ${live.externalId} · 마지막 수집 ${dateTimeLabel(live.collectedAt)} · 영상 ${live.videos}편(쇼츠 ${live.shorts}) · 누적 ${live.historyDays}일`) :
+              h('div', { class: 'note-line', style: { marginTop: '10px' } }, `수집 파일을 읽지 못했습니다${ctx.store.liveError ? `: ${ctx.store.liveError}` : ''}`)),
+
+          h('section', { class: 'card' },
+            h('div', { class: 'card-head' },
+              h('h2', { text: '유튜브 실측 수집' }),
+              live ? badge(`${live.historyDays}일 누적`, 'gold') : badge('대기', 'warn')),
+            live ? h('div', { class: 'stack' },
+              liveStatRows(live),
+              h('div', { class: 'note-line' },
+                '수집: RSS · 채널 정보 탭 · 동영상 탭 · 쇼츠 경로 응답 (비로그인, API 키 없음). GitHub Actions가 매일 07:00(KST)에 새로 고칩니다.'),
+              h('div', { class: 'row' },
+                h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
+                  const res = await ctx.store.refreshLive();
+                  toast(res.ok ? '수집 파일을 다시 읽었습니다.' : `다시 읽지 못했습니다: ${res.reason}`, res.ok ? 'ok' : 'warn');
+                  ctx.rerender();
+                } }, '수집 파일 다시 읽기'),
+                h('a', { class: 'btn btn-sm', href: live.url, target: '_blank', rel: 'noopener noreferrer' }, '채널 열기 ↗'))) :
+              h('div', { class: 'card-sub' }, 'docs/data/youtube-live.json 파일을 찾지 못했습니다. scripts/fetch-youtube.mjs를 실행해 주세요.')),
 
           h('section', { class: 'card' },
             h('div', { class: 'card-head' },
@@ -82,8 +104,8 @@ export function renderSettings(root, ctx) {
             kv('적용된 batch', `${(ws.appliedBatchIds || []).length}건`),
             kv('작업공간', `${ws.workspaceId} · schema ${ws.schemaVersion}`),
             kv('시간대', ws.timezone),
-            kv('가짜 데이터', ws.isSynthetic ? '예 · 가짜 샘플' : '아니오'),
-            kv('외부 요청', 'fixture 1건 · 외부 호출 0건'),
+            kv('데이터 성격', live ? '인스타 2채널 데모 · 유튜브 실측' : (ws.isSynthetic ? '예 · 가짜 샘플' : '아니오')),
+            kv('외부 요청', live ? 'fixture 1건 · youtube-live.json 1건' : 'fixture 1건 · 외부 호출 0건'),
             h('div', { class: 'row', style: { marginTop: '10px' } },
               h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
                 await ctx.store.reset();
@@ -125,7 +147,9 @@ function slotRow(key, slot, label, ctx, withChannelId = false) {
         const current = ctx.store.workspace.settings.slots[key];
         await ctx.store.setSlot(key, { ...current, externalId: value, connected: false });
       }
-      toast('저장했습니다. 1단계에서는 연결하지 않습니다(외부 호출 0건).');
+      toast(withChannelId
+        ? '채널 ID를 저장했습니다. 실제 수집은 scripts/fetch-youtube.mjs가 이 ID로 돌립니다.'
+        : '저장했습니다. 인스타는 아직 연결하지 않습니다(외부 호출 0건).');
     },
   });
   return h('div', { class: 'slot' },
@@ -133,7 +157,22 @@ function slotRow(key, slot, label, ctx, withChannelId = false) {
       h('strong', {}, slot.label || label),
       h('span', {}, slot.handle ? `${slot.handle} · ${label}` : label)),
     input,
-    badge(slot.connected ? '연결됨' : '미연결', slot.connected ? 'ok' : 'warn'));
+    badge(slot.connected ? (slot.dataSource === 'live' ? '연결됨 · 실측' : '연결됨') : '미연결', slot.connected ? 'ok' : 'warn'));
+}
+
+function liveStatRows(live) {
+  const row = (label, value) => h('div', { class: 'row', style: { justifyContent: 'space-between', gap: '10px', fontSize: '12.5px' } },
+    h('span', { style: { color: 'var(--muted)' } }, label),
+    h('span', { style: { fontWeight: '650', textAlign: 'right', minWidth: '0' } }, value));
+  return h('div', { class: 'stack', style: { gap: '4px' } },
+    row('채널', `${live.handle} · ${live.externalId}`),
+    row('구독자', `${live.subscribersText || '—'}${live.subscribersApproximate ? ' (표시값)' : ''}`),
+    row('영상 수', `${live.videoCountText || '—'}`),
+    row('총 조회', `${live.totalViewsText || '—'}`),
+    row('가입일', live.joinedAt || '—'),
+    row('수집 범위', `${live.localDate} 기준 · 영상 ${live.videos}편(쇼츠 ${live.shorts} · 롱폼 ${live.longform})`),
+    row('7일 비교', live.baseDates?.[7] ? `${live.baseDates[7]} 관측 대비 가능` : '아직 비교 전(누적 대기)'),
+    row('댓글 수', '유튜브 비로그인 페이지 미노출 · 미확인'));
 }
 
 function dropzone(ctx) {

@@ -1,27 +1,68 @@
 # made-content-agent
 
-메이드빌딩(주거·상업용 부동산) 인스타그램·유튜브 콘텐츠 에이전트 **1단계 데모**.
+메이드빌딩(주거·상업용 부동산) 인스타그램·유튜브 콘텐츠 에이전트.
+**2단계 1차 — 유튜브 `@메이드빌딩`(`UCBrdNss5PCepvYU1o9ubysw`) 실측 연동 완료.** 인스타 2채널은 아직 데모입니다.
 
-- 데모 주소: <https://kkkkpeterr.github.io/made-content-agent/>
+- 앱 주소: <https://kkkkpeterr.github.io/made-content-agent/>
 - 설계서: [`docs/content-agent-plan-v1.md`](docs/content-agent-plan-v1.md)
+
+## 지금 무엇이 진짜인가
+
+| 채널 | 데이터 | 표시 |
+|---|---|---|
+| `@메이드빌딩` (YouTube) | **실측** — 유튜브 공개 페이지 자동 수집(RSS·채널 정보·동영상 탭·쇼츠 응답), 최신 영상 20편 + 7/28일 비교용 일별 스냅샷 누적 | 채널 칩 `YT·실측`, 헤더 `유튜브 실측` |
+| `@madebuilding_official` (IG) | 데모(가짜 샘플) | 채널 칩 `IG·데모` |
+| `@made.sale` (IG) | 데모(가짜 샘플) | 채널 칩 `IG·데모` |
+
+### 유튜브 실측 수집 (`scripts/fetch-youtube.mjs`)
+
+API 키 없이, 비로그인 공개 응답만 씁니다.
+
+| 경로 | 얻는 것 |
+|---|---|
+| `https://www.youtube.com/feeds/videos.xml?channel_id=UCBrdNss5PCepvYU1o9ubysw` | 최신 15편 · 게시일(시각) · 조회수 · 좋아요 · 썸네일 |
+| `https://www.youtube.com/channel/UC…/about` | 구독자(유튜브 표시값, 반올림) · 영상 수 · 총 조회 · 가입일 |
+| `https://www.youtube.com/channel/UC…/videos` | 재생시간(길이) · 보충 영상 ID |
+| `https://www.youtube.com/shorts/{id}` | 200 = 쇼츠(재생시간 포함) / 303 = 롱폼 |
+| `https://www.youtube.com/watch?v={id}` | RSS에 없는 값(게시일·조회·좋아요) 보완 — 보충분만 호출 |
+
+- 결과 파일: [`docs/data/youtube-live.json`](docs/data/youtube-live.json) — `channel` · `videos` · `history`(일별 스냅샷) · `deltas`(7/28일) · `limitations`
+- `history`에 매일 스냅샷이 쌓이고, 비교 기준일은 **‘기준일 − N일’ 이하에서 가장 최근 관측일**입니다. 첫 수집일에는 `비교 전`으로 표시합니다.
+- 매일 07:00 KST 자동 수집: [`.github/workflows/sync-youtube.yml`](.github/workflows/sync-youtube.yml) (수동 실행 `workflow_dispatch` 지원, 수집 영상 15편 미만이면 실패 처리)
+
+> **자동 수집 켜기(1단계 남음).** 이 저장소에 붙은 GitHub 연동(Pickle GitHub App)은 `workflows` 권한이 없어 워크플로우 파일을 푸시할 수 없습니다. 워크플로우 정의는 [`.github/sync-youtube.workflow.yml`](.github/sync-youtube.workflow.yml)에 그대로 들어 있습니다. 다음 중 하나만 하면 매일 수집이 켜집니다.
+> - GitHub 웹 → 이 레포 → **Add file → Create new file** → 이름 `.github/workflows/sync-youtube.yml` → `.github/sync-youtube.workflow.yml` 내용 붙여넣기 → Commit
+> - 또는 <https://github.com/apps/pickle/installations/new> 에서 이 레포에 **Workflows** 권한을 추가로 허용한 뒤 `git mv .github/sync-youtube.workflow.yml .github/workflows/sync-youtube.yml && git commit && git push`
+
+```bash
+node scripts/fetch-youtube.mjs                 # 20편 수집 → docs/data/youtube-live.json 갱신(히스토리 누적)
+node scripts/fetch-youtube.mjs --max 15        # 편 수 조절
+node scripts/fetch-youtube.mjs --dry-run -v    # 파일 없이 결과만 확인
+```
+
+### 유튜브가 공개하지 않는 지표 (숨기지 않고 사유를 적습니다)
+
+- **댓글 수** — 비로그인 페이지·RSS 어디에도 댓글 수가 없어 `미확인`으로 둡니다(값을 지어내지 않음). YouTube Data API 키를 붙이면 채울 수 있는 자리만 비워 두었습니다.
+- **저장·공유 수** — 유튜브 미제공 지표라 `미지원`.
+- **구독자 수** — 유튜브가 `5.05천명`처럼 반올림해 표시하므로 근사값(`subscribersApproximate: true`).
 
 ## 이 레포에 있는 것
 
-정적 웹앱 한 벌(HTML/CSS/바닐라 JS, ES Modules, 빌드 없음)과 **전부 가짜인** 데모 데이터(`docs/fixtures/workspace.demo.json`)뿐입니다.
+정적 웹앱 한 벌(HTML/CSS/바닐라 JS, ES Modules, 빌드 없음), 가짜 데모 데이터(`docs/fixtures/workspace.demo.json`), **유튜브 실측 스냅샷**(`docs/data/youtube-live.json`), 수집 스크립트.
 
 - 화면 5개: 홈·성과 / 레퍼런스 / 캘린더·제작 / AI 협업 / 설정·가져오기
-- 디자인: 에디토리얼 실무 툴 톤(각진 모서리·1px 괘선·그림자 없음). 데모 여부는 헤더의 작은 `데모` 표기와 설정 화면에서만 알린다.
+- 디자인: 에디토리얼 실무 툴 톤(각진 모서리·1px 괘선·그림자 없음). 실데이터/데모 구분은 채널 칩 태그(`실측`/`데모`)와 홈 상단 실측 카드에서.
 - 반응형: 폰 하단 탭 + 목록 카드, 아이패드 2열, PC 좌측 탐색
 - 라우팅: 해시(`#/metrics`, `#/references`, `#/pipeline`, `#/collab`, `#/settings`) — GitHub Pages 새로고침 404 없음
 - 저장: IndexedDB(없으면 메모리) + JSON 전체 백업/복원, 가져오기(JSON/CSV) 미리보기·열 매핑·적용
 - 발표 모드(읽기 전용): 홈·칸반에서 내부 메모·편집·연결 설정을 숨김
-- **외부 API 호출 0건**, 발행·예약 실행 0건
+- 쓰기·발행 호출 0건(읽기 전용 수집만)
 
 ## 민감정보
 
 - 실제 API 키·토큰·OAuth 자격증명·실매물 개인정보·내부 시트는 **레포에 없습니다.** `.gitignore`가 `.env`, 실제 export, 계정 설정 파일을 막습니다.
-- 계정 핸들 표기는 공개된 자사 채널 이름(라벨)일 뿐이고, 외부 ID는 설정 화면에서 직접 입력하는 값(기본 `null`, 미연결)입니다.
-- 2단계 이후 실운영 데이터는 GitHub Pages에 올리지 않습니다(설계서 ⑤ 참고: 인증 프록시 또는 Apps Script 서버 측 호출).
+- 수집 대상은 **자사 공개 채널**뿐이고, 가져오는 값은 누구나 열람 가능한 공개 수치(조회·좋아요·구독자 표시값·재생시간)입니다.
+- 2단계 이후 인스타 실데이터는 GitHub Pages에 올리지 않습니다(설계서 ⑤ 참고: 인증 프록시 또는 Apps Script 서버 측 호출).
 
 ## 로컬 실행
 
@@ -40,10 +81,19 @@ python3 -m http.server 8080
 | 1 | 같은 batch 재적용 0건 | `#/settings` → 가져오기 → 같은 파일(또는 같은 `batchId`) 다시 적용 시 "이미 적용된 batchId"로 건너뜀 |
 | 2 | 오래된 revision 충돌 감지 | `#/collab`, `#/references`, `#/pipeline` 편집 시 `baseRevision` 불일치 → 갱신 거부 + diff, 3택(내 값 유지 / 가져온 값 / 새 복사본) |
 | 3 | 0과 null 구분 | 레퍼런스 지표·게시물 표: 확인된 0은 `0`, 누락은 `미확인`(저장수 등은 `미지원`) |
-| 4 | 가짜 fixture에서 IG 7일 +450 · YT 28일 +2,000 | `#/metrics` 채널별 7일/28일 탭 |
-| 5 | 비연결 상태에서 외부 API 호출·발행 실행 0건 | 설정의 모든 계정 슬롯이 `미연결`, 설정 → 저장소 상태의 `외부 요청: fixture 1건 · 외부 호출 0건`, 예약/발행은 내부 일정·확인된 링크 기록만 |
+| 4 | 가짜 fixture에서 IG 7일 +450 (데모 탭) | `#/metrics` 채널별 7일/28일 탭 — 인스타 두 채널에서 그대로 확인 |
+| 5 | 비연결 상태에서 쓰기·발행 실행 0건 | 설정의 인스타 슬롯 `미연결`, 예약/발행은 내부 일정·확인된 링크 기록만 |
 
-추가: 가져온 텍스트는 항상 `textContent`로 렌더(HTML 실행 없음), 폰 360·390px / 아이패드 가로 / PC 1920px 확인.
+## 2단계 1차 합격 기준 (유튜브 실측)
+
+| # | 기준 | 확인 |
+|---|---|---|
+| 1 | `@메이드빌딩` 탭에 실제 영상 제목·조회·좋아요·길이(쇼츠/롱폼)·게시일 | `#/metrics` → `@메이드빌딩` (실제 채널 최신 20편) |
+| 2 | 채널 구독자/영상 수/총 조회 표시 | 실측 카드(구독자 5.05천명 · 동영상 664개 · 총 조회 619,313회) |
+| 3 | 7/28일 변화량 설계 | `docs/data/youtube-live.json`의 `history`·`deltas`, 첫 수집일은 `비교 전` 표시 |
+| 4 | 매일 자동 수집 | `.github/sync-youtube.workflow.yml`(07:00 KST + 수동) — `.github/workflows/`로 옮기면 켜짐(위 안내 참고) |
+| 5 | 실데이터/데모 구분 | 채널 칩 `YT·실측` / `IG·데모`, 홈 상단 실측 카드와 범례 한 줄 |
+| 6 | 테스트 | `npm test` — 기존 19개 + 유튜브 파서·매핑 19개 |
 
 ## 구조
 
@@ -56,33 +106,37 @@ docs/
 │  ├─ app.js                  부트스트랩·라우터 연결
 │  ├─ router.js               해시 라우팅
 │  ├─ screens/{metrics,references,pipeline,collab,settings}.js
-│  ├─ domain/{normalize,validate,metrics,merge,import}.js
+│  ├─ domain/{normalize,validate,metrics,merge,import,live}.js
 │  ├─ store/{indexed-db,backup}.js
-│  ├─ adapters/{mock,udong-import,youtube,meta}.js
+│  ├─ adapters/{mock,udong-import,youtube,youtube-live,meta}.js
 │  └─ ui/{dom,format,toast}.js
 ├─ schemas/workspace.v1.schema.json
-└─ fixtures/workspace.demo.json
+├─ fixtures/workspace.demo.json
+└─ data/youtube-live.json     유튜브 실측 스냅샷(Actions가 매일 갱신)
+scripts/
+├─ fetch-youtube.mjs          수집 CLI
+└─ lib/youtube-parse.mjs      RSS·채널·동영상 탭·시청 페이지 파서 + 히스토리/변화량(순수 함수)
 tests/                        순수 도메인 로직 테스트(node)
 ```
 
 ## 배포
 
 GitHub Pages → `main` 브랜치 `/docs` 폴더. `.nojekyll` 포함, 모든 경로는 상대경로(`./`)입니다.
+`sync-youtube` 워크플로우가 `docs/data/youtube-live.json`을 커밋하면 Pages가 자동 재빌드합니다.
 
-## 검증 기록 (2026-12-14, 배포 주소 실접속)
+## 검증 기록 (2026-12-14)
 
 | 확인 | 결과 |
 |---|---|
-| 1920×945 / 834×900 / 390×844 렌더 | 좌측 탐색 / 상단 탭 / 하단 탭 + 목록 카드 전환 정상, 가로 넘침 0건(폰 5개 화면 전수 측정) |
-| 콘솔 uncaught error | 5개 화면 이동, 게시물 상세, 발표 모드, 카드 단계 변경, 협업 승인, CSV 가져오기(중복 batchId 차단), 백업 내려받기 중 0건 |
-| 누적 차이 | 브랜드 IG 7일 조회 **+450**, YouTube 28일 조회 **+2,000**, 기준점 없는 28일(매물 IG)은 ‘미확인’ |
-| 0 / 누락 / 미지원 | 댓글 0은 0, 인스타 저장수는 ‘미확인’, YouTube 저장수는 ‘미지원’ |
-| batch 재적용 | 샘플 CSV 두 번째 적용에서 ‘이미 적용된 batchId’로 차단 |
-| revision 충돌 | 협업 요청 기준 revision과 카드 revision이 다르면 diff + 3택(내 값 유지 / 가져온 값 / 새 복사본) |
-| 외부 요청 | 첫 로드 후 네트워크는 같은 출처 `fixtures/workspace.demo.json` 1건뿐, 발행·예약 실행 0건 |
+| 배포 주소 `@메이드빌딩` 탭 | 실제 영상 20편(쇼츠 8 · 롱폼 12) · 제목·조회·좋아요·길이·게시일 표시, 실측 카드 4개 수치 표시 |
+| 1920×945 / 1440×900 / 390×844 | 가로 넘침 0건(본문·카드·표 컨테이너 기준), 표는 제목 2줄 접기로 PC에서 전 열 노출 |
+| 콘솔 uncaught error | 0건(홈 실측/데모 탭 전환, 아코디언, 설정 화면 포함) |
+| 인스타 데모 채널 | 7일 조회 +450 등 기존 데모 수치 그대로 유지 |
+| 수집 스크립트 | 실측 20편 수집 · 경고 0건(조회 345·좋아요 9 등 실제 값) |
+| 로직 테스트 | `npm test` 38개 통과(기존 19 + 신규 19) |
 
-로직 테스트: `npm test` (Node 20, `tests/*.test.mjs` — 변화 계산·revision 충돌·중복 판정·batch 중복).
+로직 테스트: `npm test` (Node 20, `tests/*.test.mjs` — 변화 계산·revision 충돌·중복 판정·batch 중복·유튜브 파서·실측 매핑).
 
 ---
 
-가짜 데이터 데모입니다. 실계정 연결·데이터 수집·게시 실행은 이 단계에 포함되지 않습니다.
+인스타 2채널은 아직 가짜 샘플입니다. 인스타 실데이터 연결과 댓글 수(YouTube Data API)는 다음 단계입니다.

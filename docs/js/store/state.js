@@ -1,5 +1,6 @@
 import { idbGet, idbSet, idbClear } from './indexed-db.js';
 import { applyEdit, nextId, nowIso } from '../domain/merge.js';
+import { fetchLiveYoutube, applyLiveYoutube } from '../adapters/youtube-live.js';
 
 const KEY = 'workspace';
 
@@ -9,6 +10,8 @@ export const store = {
   state: null,
   storage: 'memory', // 'indexeddb' | 'memory'
   seededFrom: null,
+  live: null, // 유튜브 실측 수집 요약(없으면 null)
+  liveError: null,
 
   subscribe(fn) {
     listeners.add(fn);
@@ -32,7 +35,30 @@ export const store = {
       this.seededFrom = '가짜 fixture';
       await this.persist();
     }
+    await this.refreshLive();
     return this.state;
+  },
+
+  /** 유튜브 실측 파일을 다시 읽어 ch_yt 게시물·스냅샷을 교체한다. */
+  async refreshLive() {
+    const res = await fetchLiveYoutube();
+    if (!res.ok) {
+      this.live = null;
+      this.liveError = res.reason;
+      return { ok: false, reason: res.reason };
+    }
+    try {
+      const { workspace, summary } = applyLiveYoutube(this.state.workspace, res.data);
+      this.state = { ...this.state, workspace };
+      this.live = summary;
+      this.liveError = null;
+      await this.persist();
+      return { ok: true, summary };
+    } catch (err) {
+      this.live = null;
+      this.liveError = err?.message || '적용 실패';
+      return { ok: false, reason: this.liveError };
+    }
   },
 
   async persist() {
@@ -47,6 +73,7 @@ export const store = {
     const fixture = await fetch('./fixtures/workspace.demo.json', { cache: 'no-store' }).then((r) => r.json());
     this.state = seed(fixture);
     this.seededFrom = '가짜 fixture';
+    await this.refreshLive();
     await this.persist();
     this.notify();
   },
@@ -54,6 +81,8 @@ export const store = {
   async replace(nextState) {
     this.state = nextState;
     await this.persist();
+    // 백업 복원 뒤에도 유튜브 실측값이 유지되도록 다시 붙인다.
+    if (nextState?.workspace?.channels?.some((c) => c.id === 'ch_yt')) await this.refreshLive();
     this.notify();
   },
 

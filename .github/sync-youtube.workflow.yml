@@ -1,0 +1,63 @@
+name: sync youtube live
+
+# 유튜브 @메이드빌딩 실측 수집 — 매일 07:00 KST (= 22:00 UTC 전날) + 수동 실행
+on:
+  schedule:
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+    inputs:
+      max:
+        description: '수집할 최신 영상 수'
+        required: false
+        default: '20'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-youtube
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Collect YouTube public data
+        env:
+          YT_CHANNEL_ID: UCBrdNss5PCepvYU1o9ubysw
+        run: node scripts/fetch-youtube.mjs --max "${{ inputs.max || '20' }}"
+
+      - name: Validate snapshot
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const p = "docs/data/youtube-live.json";
+            const d = JSON.parse(fs.readFileSync(p, "utf8"));
+            if (!Array.isArray(d.videos) || d.videos.length < 15) {
+              console.error(`수집 영상이 ${d.videos ? d.videos.length : 0}편입니다. 15편 이상이어야 합니다.`);
+              process.exit(1);
+            }
+            if (!d.videos.some((v) => typeof v.views === "number")) {
+              console.error("실제 조회수가 하나도 없습니다.");
+              process.exit(1);
+            }
+            console.log(`ok: ${d.videos.length}편 · 히스토리 ${d.history.length}일 · 경고 ${(d.warnings||[]).length}건`);
+          '
+
+      - name: Commit snapshot
+        run: |
+          git config user.name 'made-content-agent[bot]'
+          git config user.email 'made-content-agent@users.noreply.github.com'
+          git add docs/data/youtube-live.json
+          if git diff --cached --quiet; then
+            echo "변경 없음 — 커밋 생략"
+            exit 0
+          fi
+          git commit -m "data: 유튜브 @메이드빌딩 실측 스냅샷 $(TZ=Asia/Seoul date +%Y-%m-%d)"
+          git push
