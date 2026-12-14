@@ -816,6 +816,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); outl
   border-bottom: 1px solid var(--line-strong);
   margin: 2px 0 14px;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .ref-tab {
   display: inline-flex;
