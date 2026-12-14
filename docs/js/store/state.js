@@ -1,6 +1,7 @@
 import { idbGet, idbSet, idbClear } from './indexed-db.js';
 import { applyEdit, nextId, nowIso } from '../domain/merge.js';
 import { fetchLiveYoutube, applyLiveYoutube } from '../adapters/youtube-live.js';
+import { fetchUdongReferences, applyUdongReferences } from '../adapters/udong-references.js';
 
 const KEY = 'workspace';
 
@@ -12,6 +13,8 @@ export const store = {
   seededFrom: null,
   live: null, // 유튜브 실측 수집 요약(없으면 null)
   liveError: null,
+  udong: null, // 우동이 저장 보관함 연동 요약(없으면 null)
+  udongError: null,
 
   subscribe(fn) {
     listeners.add(fn);
@@ -36,6 +39,7 @@ export const store = {
       await this.persist();
     }
     await this.refreshLive();
+    await this.refreshUdong();
     return this.state;
   },
 
@@ -61,6 +65,28 @@ export const store = {
     }
   },
 
+  /** 우동이 저장 게시물 파일을 다시 읽어 레퍼런스 탭의 우동이 항목을 맞춘다. */
+  async refreshUdong() {
+    const res = await fetchUdongReferences();
+    if (!res.ok) {
+      this.udong = null;
+      this.udongError = res.reason;
+      return { ok: false, reason: res.reason };
+    }
+    try {
+      const { workspace, summary } = applyUdongReferences(this.state.workspace, res.data);
+      this.state = { ...this.state, workspace };
+      this.udong = summary;
+      this.udongError = null;
+      await this.persist();
+      return { ok: true, summary };
+    } catch (err) {
+      this.udong = null;
+      this.udongError = err?.message || '적용 실패';
+      return { ok: false, reason: this.udongError };
+    }
+  },
+
   async persist() {
     if (!this.state) return false;
     const ok = await idbSet(KEY, this.state);
@@ -74,6 +100,7 @@ export const store = {
     this.state = seed(fixture);
     this.seededFrom = '가짜 fixture';
     await this.refreshLive();
+    await this.refreshUdong();
     await this.persist();
     this.notify();
   },

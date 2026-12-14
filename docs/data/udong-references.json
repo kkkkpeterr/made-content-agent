@@ -1,0 +1,649 @@
+{
+ "source": "muse.ai · 에이전트 뮤즈(우동이) 저장 보관함",
+ "account": "@youngwoon__kim",
+ "retrievedAt": "2026-12-14T12:43:41.761+09:00",
+ "totalSavedCount": 406,
+ "collectedCount": 30,
+ "includedCount": 24,
+ "excludedCount": 6,
+ "excludedNote": "개인 컬렉션(출산 준비·발리 여행·사진 포즈) 6건은 공개 배포본에서 제외 — 원본은 작업공간 downloads/instagram-saved-30.json",
+ "collectionsSummary": [
+  {
+   "name": "클로드",
+   "count": 24
+  },
+  {
+   "name": "애기준비👶",
+   "count": 14
+  },
+  {
+   "name": "매매사례",
+   "count": 3
+  },
+  {
+   "name": "신혼여행✈️",
+   "count": 7
+  },
+  {
+   "name": "사진찍기📸",
+   "count": 4
+  },
+  {
+   "name": "패션",
+   "count": 35
+  },
+  {
+   "name": "음식",
+   "count": 33
+  },
+  {
+   "name": "게임🎮",
+   "count": 9
+  },
+  {
+   "name": "놀러가자💕",
+   "count": 9
+  },
+  {
+   "name": "웨딩스냅💕",
+   "count": 34
+  },
+  {
+   "name": "결혼준비👩‍❤️‍👨",
+   "count": 7
+  },
+  {
+   "name": "🫶🏻🙈",
+   "count": 88
+  },
+  {
+   "name": "결혼준비👩‍❤️‍👨",
+   "count": 52
+  },
+  {
+   "name": "집꾸미기🏡",
+   "count": 35
+  },
+  {
+   "name": "노을공원",
+   "count": 6
+  }
+ ],
+ "notes": {
+  "views_saves": "타 계정 게시물이라 조회수·저장 수 확인 불가, null",
+  "saved_at": "저장일 데이터 없음, null (posted_at은 게시일)",
+  "screen_memo": "media-understanding 조회 전 429 발생으로 중단, 캡션 기준 메모로 대체",
+  "collections_mapping": "클로드·애기준비👶·매매사례(부분)만 매핑 완료, 나머지 컬렉션은 429로 미확인 — collections 빈 배열이 미소속을 뜻하지 않음"
+ },
+ "items": [
+  {
+   "rank": 1,
+   "shortcode": "Dg4xmv4OU5L",
+   "url": "https://www.instagram.com/reel/Dg4xmv4OU5L/",
+   "handle": "@on.frody",
+   "mediaType": "reel",
+   "title": "진짜 제대로 쓰는 Muse 활용법 4가지🏃🔥",
+   "captionExcerpt": "진짜 제대로 쓰는 Muse 활용법 4가지🏃🔥 이미 잘 쓰고 계신 분들, 다들 어떻게 쓰시나요? 4가지 활용법 하기 전에 먼저 인스타와 지메일 연동해야해요! 공간은 하나씩 만들면서 나에게 맞게 조금씩 수정요청하면 뮤즈 이녀석이 똘똘하게 잘 하더군요. ➡️공유 버튼 눌러서 뮤즈에게 공유해서",
+   "likes": 1064,
+   "comments": 361,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "ai비서",
+    "자기계발",
+    "생산성",
+    "muse"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-12-13T03:32:40+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 2,
+   "shortcode": "Dg4BYM0RJZ_",
+   "url": "https://www.instagram.com/reel/Dg4BYM0RJZ_/",
+   "handle": "@baloodalmation",
+   "mediaType": "reel",
+   "title": "CHRISTMAS POSTER 🎄😂 The biggest Christmas poster reveal in history! 🏙️✨ Ten people walk into a city plaza, gra",
+   "captionExcerpt": "CHRISTMAS POSTER 🎄😂 The biggest Christmas poster reveal in history! 🏙️✨ Ten people walk into a city plaza, grab the edges of a folded banner in pairs 🤝 and pull",
+   "likes": 9017,
+   "comments": 53,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "capcutpioneer",
+    "pioneertemplate",
+    "poster",
+    "capcut"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-12-12T20:29:28+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 3,
+   "shortcode": "Dgo_OADINJ8",
+   "url": "https://www.instagram.com/reel/Dgo_OADINJ8/",
+   "handle": "@claude.jipsa",
+   "mediaType": "reel",
+   "title": "클로드한테 릴스 링크 주면서 \"이거 분석해 줘\" 해 본 적 있죠? 사실 클로드는 영상을 보지도, 듣지도 못해요. 제목이랑 설명만 읽고 답한 거예요.",
+   "captionExcerpt": "클로드한테 릴스 링크 주면서 \"이거 분석해 줘\" 해 본 적 있죠? 사실 클로드는 영상을 보지도, 듣지도 못해요. 제목이랑 설명만 읽고 답한 거예요. 이 무료 스킬 5개를 깔면 진짜로 찾고, 받고, 보고, 듣고, 똑같이 만들어 줘요. 1. Agent Reach: 깃허브 별 11만. 유튜브",
+   "likes": 2185,
+   "comments": 10390,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "클로드스킬",
+    "클로드코드",
+    "claudecode",
+    "릴스만들기"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-12-07T00:22:19+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 4,
+   "shortcode": "Dgjt-eQkdsH",
+   "url": "https://www.instagram.com/p/Dgjt-eQkdsH/",
+   "handle": "@prompt_what",
+   "mediaType": "carousel",
+   "title": "바이럴 영상에서 본 3D 그래픽, 클로드 한 줄 명령어로 만들 수 있어요 🎬",
+   "captionExcerpt": "바이럴 영상에서 본 3D 그래픽, 클로드 한 줄 명령어로 만들 수 있어요 🎬 요즘 릴스에 자주 보이는 3D 분해도나 졸라맨이 나오는 설명 영상 클로드에 한 줄 프롬프트만 넣으면 프로그램 설치 없이 10초짜리 완성된 애니메이션이 바로 나와요. 「만약에」 질문을 3D 카툰으로 바꾸는 것까지",
+   "likes": 432,
+   "comments": 434,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-12-04T23:14:28+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 5,
+   "shortcode": "DgVGZSqvr38",
+   "url": "https://www.instagram.com/reel/DgVGZSqvr38/",
+   "handle": "@arturrioni",
+   "mediaType": "reel",
+   "title": "✅ Comment “WORKFLOW” and I’ll send you the full setup to turn a floor plan into a video walkthrough with Claud",
+   "captionExcerpt": "✅ Comment “WORKFLOW” and I’ll send you the full setup to turn a floor plan into a video walkthrough with Claude and Higgsfield: - Rebuild the floor plan in Blen",
+   "likes": 858,
+   "comments": 804,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "higgsfieldcreator"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-29T06:59:51+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 7,
+   "shortcode": "DgRx1s0v-QU",
+   "url": "https://www.instagram.com/reel/DgRx1s0v-QU/",
+   "handle": "@prompt_what",
+   "mediaType": "reel",
+   "title": "사진 보정할 때마다 얼굴이 바뀌었다면, 이 코드부터 붙여 보세요 📸",
+   "captionExcerpt": "사진 보정할 때마다 얼굴이 바뀌었다면, 이 코드부터 붙여 보세요 📸 사진과 함께 바꿀 것 하나를 이름으로 짚은 슬래시 코드를 보내면 챗GPT가 그 부분만 손대고 나머지는 원본에 가깝게 두려고 해요. 조명, 장소, 노을빛을 한 번에 하나씩 차례로 얹을수록 같은 사람으로 남기 쉽고 정식 명",
+   "likes": 4126,
+   "comments": 1043,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-28T00:02:27+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 8,
+   "shortcode": "DgPPJFAJqm4",
+   "url": "https://www.instagram.com/reel/DgPPJFAJqm4/",
+   "handle": "@zun_it_",
+   "mediaType": "reel",
+   "title": "편집 앱 없이 영상 편집하기 🎬",
+   "captionExcerpt": "편집 앱 없이 영상 편집하기 🎬 스킬 3 + 도구 3 + 프롬프트 한 장이면 돼요 비전공자도 따라 하게 정리해 놨어요 📩 댓글에 ’릴스‘ 쓰면 정리본 보내드려요 #클로드 #클로드코드 #ClaudeCode #릴스자동화 #AI영상",
+   "likes": 10,
+   "comments": 39,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "클로드코드",
+    "claudecode",
+    "ai영상",
+    "릴스자동화"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-27T00:22:58+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 9,
+   "shortcode": "DgMw72-SFI0",
+   "url": "https://www.instagram.com/reel/DgMw72-SFI0/",
+   "handle": "@danglab.ai",
+   "mediaType": "reel",
+   "title": "클로드에 PDF 그대로 올리면 토큰이 생각보다 많이 나갑니다.",
+   "captionExcerpt": "클로드에 PDF 그대로 올리면 토큰이 생각보다 많이 나갑니다. 마이크로소프트 무료 도구 MarkItDown 으로 먼저 바꿔서 올려 보세요. 설치 문장, 폴더째 바꾸는 명령어, 클로드 연결 방법까지 정리해 뒀어요. 아무 댓글이나 남겨 주시면 DM으로 보내 드릴게요. #클로드 #Claude",
+   "likes": 465,
+   "comments": 1330,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "마크잇다운",
+    "claudeai",
+    "ai활용",
+    "업무자동화"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-26T01:18:14+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 10,
+   "shortcode": "DgMp4AHk1jp",
+   "url": "https://www.instagram.com/p/DgMp4AHk1jp/",
+   "handle": "@arcrealtycorp",
+   "mediaType": "carousel",
+   "title": "🏢2026년 11월 4주차 ARC 추천 매물",
+   "captionExcerpt": "🏢2026년 11월 4주차 ARC 추천 매물 📍 서울 마포구 서교동 332-8 [매매 정보] 거래형태 : 매매 매매가격 : 53억원 토지면적 : 약 63.58평 토지 평당가 : 약 8,336만원/평 임대보증금 : 1억 5,000만원 월 임대료 : 1,330만원 입주가능일 : 협의 [건축",
+   "likes": 18,
+   "comments": 4,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "매매사례",
+    "빌딩투자",
+    "추천매물",
+    "건물매매",
+    "부동산"
+   ],
+   "collections": [
+    "매매사례"
+   ],
+   "postedAt": "2026-11-26T00:16:06+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 11,
+   "shortcode": "DgKRXcLBIa3",
+   "url": "https://www.instagram.com/reel/DgKRXcLBIa3/",
+   "handle": "@prompt_what",
+   "mediaType": "reel",
+   "title": "오후 3시에 클로드 한도가 끝나 버린다면, 깔아 둘 도구 3가지 🔋",
+   "captionExcerpt": "오후 3시에 클로드 한도가 끝나 버린다면, 깔아 둘 도구 3가지 🔋 클로드는 그대로 두고 도구 세 개만 깔아 두면 파일을 다시 읽고 코드를 길게 작성하던 토큰은 줄고 한도가 차도 무료 모델로 넘어가 작업이 이어집니다. 세 도구 설치 명령어부터 클로드 코드에 연결하는 순서까지 댓글에 '토",
+   "likes": 2375,
+   "comments": 3678,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-25T02:03:56+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 12,
+   "shortcode": "DgKISknmcyg",
+   "url": "https://www.instagram.com/p/DgKISknmcyg/",
+   "handle": "@jisik.chanel",
+   "mediaType": "carousel",
+   "title": "부자들만 몰래 쓰는 무료 깃허브 10개 💸",
+   "captionExcerpt": "부자들만 몰래 쓰는 무료 깃허브 10개 💸 공짜로 받아서 돈 받고 파는 AI 상품으로 바꿀 수 있는 오픈소스예요. 깃허브 스타만 합쳐서 8만 개가 넘어요. 01 PDF 청구서 툴 만들어 팔기 02 데이터 입력 알바, AI한테 맡기고 팔기 03 내 AI 모델 API로 빌려주기 04 문서 ",
+   "likes": null,
+   "comments": 364,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "ai자동화",
+    "ai부업",
+    "깃허브",
+    "부업"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-25T00:44:09+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 13,
+   "shortcode": "DgHTaPvGU-J",
+   "url": "https://www.instagram.com/p/DgHTaPvGU-J/",
+   "handle": "@jisik.chanel",
+   "mediaType": "carousel",
+   "title": "이 무료 깃허브 7개면 나도 현실판 토니 스타크 🦾",
+   "captionExcerpt": "이 무료 깃허브 7개면 나도 현실판 토니 스타크 🦾 앱 복제 → 웹사이트 → 광고 영상 → 고객 응대 → 영업 → 회계 → AI CEO까지. 1인 사업에 필요한 7단계를 전부 오픈소스로 채울 수 있어요. 01 쓰는 앱 그대로 복제해서 내 걸로 02 링크만 붙여넣으면 사이트가 뚝딱 03 ",
+   "likes": null,
+   "comments": 1112,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "ai에이전트",
+    "ai자동화",
+    "깃허브",
+    "1인사업"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-23T22:23:36+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 14,
+   "shortcode": "Df3R2xAiIDR",
+   "url": "https://www.instagram.com/p/Df3R2xAiIDR/",
+   "handle": "@ai.trend.kr",
+   "mediaType": "carousel",
+   "title": "해커톤 우승자가 10개월 동안 다듬은 작업 세팅, 통째로 받아 가세요. 🎒",
+   "captionExcerpt": "해커톤 우승자가 10개월 동안 다듬은 작업 세팅, 통째로 받아 가세요. 🎒 앤트로픽과 포럼벤처스가 연 해커톤에서 우승했다고 직접 밝힌 개발자 아판 무스타파가 10개월 넘게 매일 쓰며 다듬은 클로드 코드 세팅을 ‘에브리띵 클로드 코드(ECC)’라는 플러그인으로 무료 공개했는데요. 깃허브 ",
+   "likes": 8067,
+   "comments": 21137,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "클로드코드",
+    "claudecode",
+    "에트매거진",
+    "ai에이전트"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-17T17:02:10+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 15,
+   "shortcode": "Dfw-q34H54_",
+   "url": "https://www.instagram.com/p/Dfw-q34H54_/",
+   "handle": "@weonus_official",
+   "mediaType": "carousel",
+   "title": "11월 2주차 빌딩 매매 사례🌆",
+   "captionExcerpt": "11월 2주차 빌딩 매매 사례🌆 📍성동구 성수동2가 758-4 매매가 43억 📍중구 초동 106-27 매매가 40억 📍광진구 군자동 371-4 매매가 38억 📍마포구 합정동 433-24 매매가 30억 📍중구 초동 63 매매가 28억 📍종로구 창신동 433-6 매매가 25.5억 📍마포구 ",
+   "likes": null,
+   "comments": 0,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "매매사례",
+    "빌딩투자",
+    "부동산재테크",
+    "꼬마빌딩",
+    "부동산공부"
+   ],
+   "collections": [
+    "매매사례"
+   ],
+   "postedAt": "2026-11-15T06:19:05+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 16,
+   "shortcode": "Dfi0lhymNFV",
+   "url": "https://www.instagram.com/p/Dfi0lhymNFV/",
+   "handle": "@aibbo_trams",
+   "mediaType": "carousel",
+   "title": "부동산 업무자동화 & 앱 만드는 사람이 꼭 알아야할 공공데이터 & API 50개 정리",
+   "captionExcerpt": "부동산 업무자동화 & 앱 만드는 사람이 꼭 알아야할 공공데이터 & API 50개 정리 부동산 앱을 만들 때, 매일 반복하는 업무를 자동화할 때. 필요한 데이터를 어디서 가져올지 찾느라 시간이 많이 들죠. 실거래가, 건축물대장, 토지 정보부터 상권·인구·생활시설·분양 공고까지. 공식 자료",
+   "likes": 26,
+   "comments": 156,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "트램스ai",
+    "부동산api",
+    "부동산업무자동화",
+    "부동산앱개발"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-09T18:21:45+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 17,
+   "shortcode": "DfYXONkAjjW",
+   "url": "https://www.instagram.com/reel/DfYXONkAjjW/",
+   "handle": "@doovis_ai",
+   "mediaType": "reel",
+   "title": "챗GPT에 이 다섯 개만 깔면, 나만의 마케팅팀이 생겨요 🧩",
+   "captionExcerpt": "챗GPT에 이 다섯 개만 깔면, 나만의 마케팅팀이 생겨요 🧩 경쟁사 검색어 분석, 유튜브 떡상 영상 분석, 광고 디자인 시안, 인스타·유튜브 예약, 광고 영상 만들기까지 챗GPT 대화창 하나에서 다 시킬 수 있어요. 플러그인 목록에서 설치하고 연결만 하면 끝이에요. 다섯 개 설치하는 법",
+   "likes": 432,
+   "comments": 1494,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "챗gpt",
+    "ai마케팅",
+    "ai활용",
+    "챗gpt플러그인"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-05T16:53:59+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 18,
+   "shortcode": "DfUKcS7GiJR",
+   "url": "https://www.instagram.com/p/DfUKcS7GiJR/",
+   "handle": "@ai_freaks.kr",
+   "mediaType": "carousel",
+   "title": "“에디터가 엄선한 AI 스킬 9종“🔥",
+   "captionExcerpt": "“에디터가 엄선한 AI 스킬 9종“🔥 기획 점검, 영상 다운로드, 에이전트 업무 관리까지 에디터들이 직접 써보고 고른 AI 스킬만 모았어요. AI에게 맡길 일을 스킬로 하나씩 늘려가는 게 요즘 AI 트렌드죠. 이번 게시물에서는 최근 깃허브 인기 스킬을 용도별로 쫙 정리해봤어요! ‘AI ",
+   "likes": 734,
+   "comments": 1268,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "스크래플링",
+    "클로드코드",
+    "ai업무",
+    "바이브코딩"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-04T01:43:58+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 19,
+   "shortcode": "DfRiUomN8lb",
+   "url": "https://www.instagram.com/reel/DfRiUomN8lb/",
+   "handle": "@grit_park_",
+   "mediaType": "reel",
+   "title": "📌ChatGPT 플러그인 4가지, 효율이 완전히 달라집니다.",
+   "captionExcerpt": "📌ChatGPT 플러그인 4가지, 효율이 완전히 달라집니다. ChatGPT를 채팅으로만 쓰고 있다면 아직 업무의 일부만 맡기고 있는 겁니다. 웹사이트와 경쟁사를 조사하고, 영상 편집과 자막 작업을 처리하고, 채용 공고 탐색과 지원서 작성을 돕고, 이미지와 영상까지 제작할 수 있습니다. ",
+   "likes": 1714,
+   "comments": 5738,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-11-03T01:16:07+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 21,
+   "shortcode": "DejRoExMkiC",
+   "url": "https://www.instagram.com/reel/DejRoExMkiC/",
+   "handle": "@lazy_owen",
+   "mediaType": "reel",
+   "title": "클로드 코드가 처음이라면 이 5개만 설치해봐요!",
+   "captionExcerpt": "클로드 코드가 처음이라면 이 5개만 설치해봐요! • Agent-browser • GSD(Get Shit Done) • Taste • find-skills • mcp-builder 이 5개 한 번에 설치하고 세팅하는 가이드 문서 필요해요? 💬 \"스킬\" ➡️ 클로드 코드에 필수 5개 스킬&",
+   "likes": 3339,
+   "comments": 14977,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "claudecode",
+    "claude",
+    "tech",
+    "ai"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-10-16T03:03:07+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 22,
+   "shortcode": "DehfaabARi0",
+   "url": "https://www.instagram.com/p/DehfaabARi0/",
+   "handle": "@runwayapp",
+   "mediaType": "video_post",
+   "title": "Runway가 이제 Claude Opus 5.5에 있습니다. 제품 사진을 넣고 광고를 설명하세요. Claude가 샷을 구성하고, Runway가 찍습니다. 완성된 멀티샷 광고가 스레드 안에서 나옵니다",
+   "captionExcerpt": "Runway가 이제 Claude Opus 5.5에 있습니다. 제품 사진을 넣고 광고를 설명하세요. Claude가 샷을 구성하고, Runway가 찍습니다. 완성된 멀티샷 광고가 스레드 안에서 나옵니다.",
+   "likes": 3236,
+   "comments": 66,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-10-15T10:25:57+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 24,
+   "shortcode": "Deaul4pMPfc",
+   "url": "https://www.instagram.com/p/Deaul4pMPfc/",
+   "handle": "@shine871220",
+   "mediaType": "video_post",
+   "title": "지금 여기에 사옥 지으세요",
+   "captionExcerpt": "지금 여기에 사옥 지으세요 📞02-333-3737 (주)라온부동산중개법인 📌 양재·개포 ICT 특정개발진흥지구 권장업종 (29개) 서울특별시고시 제2026-72호 (2026.2.12.) ※ 사업자등록증의 업종코드(세세분류)로 확인하세요 ▶ AI (9개) 58211 유선 온라인 게임 소프",
+   "likes": 59,
+   "comments": 1,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "건물매매",
+    "양재동",
+    "양재시민의숲역",
+    "빌딩매매"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-10-12T19:23:54+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 25,
+   "shortcode": "DeJXClJJVmu",
+   "url": "https://www.instagram.com/p/DeJXClJJVmu/",
+   "handle": "@economy.notes",
+   "mediaType": "post",
+   "title": "Claude 비밀 코드 13가지",
+   "captionExcerpt": "Claude 비밀 코드 13가지 01. /godmode — 답변부터 먼저 “결론부터 먼저 말하고, 필요한 근거와 설명은 뒤에 붙여줘.” 02. /devil — 반대 입장에서 검토 “내 의견에 무조건 동의하지 말고, 논리적 허점이나 반대 의견을 적극적으로 제시해줘.” 03. /10x — ",
+   "likes": 1329,
+   "comments": 95,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드",
+    "chatgpt",
+    "챗지피티",
+    "claude",
+    "프롬프트"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-10-06T01:31:05+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 26,
+   "shortcode": "DeG02R1BHuo",
+   "url": "https://www.instagram.com/reel/DeG02R1BHuo/",
+   "handle": "@ai_mst.mirr",
+   "mediaType": "reel",
+   "title": "아니 이게진짜 된다구…? 댓글로 아무거나 남겨주면 정리된 프롬프트 전달해줄게!",
+   "captionExcerpt": "아니 이게진짜 된다구…? 댓글로 아무거나 남겨주면 정리된 프롬프트 전달해줄게!",
+   "likes": 554,
+   "comments": 994,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-10-05T01:54:33+09:00",
+   "savedAt": null
+  },
+  {
+   "rank": 27,
+   "shortcode": "Dd6Eo_ODTNW",
+   "url": "https://www.instagram.com/reel/Dd6Eo_ODTNW/",
+   "handle": "@haniee_im",
+   "mediaType": "reel",
+   "title": "ChatGPT로 SNS 관리하는 방법을 정리해봤어요 !",
+   "captionExcerpt": "ChatGPT로 SNS 관리하는 방법을 정리해봤어요 !",
+   "likes": 376,
+   "comments": 2362,
+   "views": null,
+   "saves": null,
+   "tags": [
+    "클로드"
+   ],
+   "collections": [
+    "클로드"
+   ],
+   "postedAt": "2026-09-30T03:02:08+09:00",
+   "savedAt": null
+  }
+ ]
+}

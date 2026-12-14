@@ -4,6 +4,7 @@ import { badge, callout, emptyState, field, REUSE_LABEL, PLATFORM_LABEL } from '
 import { openDrawer, toast, closeDrawer } from '../ui/toast.js';
 import { findDuplicate, normalizeUrl, mergeReference, referenceKey } from '../domain/normalize.js';
 import { nextId } from '../domain/merge.js';
+import { UDONG_SOURCE, UDONG_SOURCE_LABEL } from '../domain/udong.js';
 import { go } from '../router.js';
 
 let ui = { platform: 'all', tag: 'all', reuse: 'all', q: '' };
@@ -60,7 +61,7 @@ export function renderReferences(root, ctx) {
         h('span', { style: { fontSize: '13px', fontWeight: '650', color: 'var(--navy)' } },
           `${filtered.length}`, h('span', { style: { color: 'var(--muted)', fontWeight: '500' } }, ` / ${refs.length}건`)),
         h('span', { class: 'spacer' }),
-        h('span', { class: 'note-line', text: '외부 계정 지표는 공식 API 미세공 · 없는 값은 0이 아니라 미확인' })),
+        h('span', { class: 'note-line', text: sourceNote(ctx) })),
 
       filtered.length
         ? h('div', { class: 'ref-grid', id: 'ref-grid' }, filtered.map((ref) => {
@@ -74,8 +75,7 @@ export function renderReferences(root, ctx) {
   );
 }
 
-/** 검색은 카드 표시 여부만 바꾼다(포커스 유지). */
-function filterCards() {
+/** 검색은 카드 표시 여부만 바꾼다(포커스 유지). */function filterCards() {
   const grid = document.getElementById('ref-grid');
   if (!grid) return;
   const q = ui.q.trim().toLowerCase();
@@ -85,6 +85,15 @@ function filterCards() {
   }
 }
 
+function sourceNote(ctx) {
+  const udong = ctx?.store?.udong;
+  const base = '외부 계정 지표는 공식 API 미제공 · 없는 값은 0이 아니라 미확인';
+  if (!udong) return base;
+  const retrieved = String(udong.retrievedAt || '').slice(0, 10);
+  const total = udong.totalSavedCount == null ? '?' : formatNumber(udong.totalSavedCount);
+  return `우동이 저장 보관함 연동 · 전체 ${total}건 중 최근 ${udong.collectedCount ?? '?'}건 수집, 공개 반영 ${udong.includedCount}건${retrieved ? ` (${retrieved} 기준)` : ''} · ${base}`;
+}
+
 function refCard(ref, ws, ctx) {
   const metricCell = (label, value) => h('div', { class: value == null ? 'unknown' : '' },
     label, h('b', {}, value == null ? '미확인' : formatNumber(value)));
@@ -92,6 +101,7 @@ function refCard(ref, ws, ctx) {
   return h('article', { class: 'ref-card' },
     h('div', { class: 'ref-top' },
       badge(PLATFORM_LABEL[ref.platform] || ref.platform, 'ghost'),
+      ref.source === UDONG_SOURCE ? badge(UDONG_SOURCE_LABEL, 'gold') : null,
       h('span', { class: 'ref-account', text: ref.accountLabel || '계정 미상' }),
       badge(REUSE_LABEL[ref.reuseStatus] || ref.reuseStatus, ref.reuseStatus === 'planned' ? 'ok' : 'ghost')),
     ref.hook?.first3sText ? h('div', { class: 'ref-hook' }, `“${ref.hook.first3sText}”`) : h('div', { class: 'ref-hook', style: { color: 'var(--muted)' } }, '첫 3초 문구 미입력'),
@@ -103,7 +113,7 @@ function refCard(ref, ws, ctx) {
     (ref.tags || []).length ? h('div', { class: 'row', style: { gap: '4px' } }, (ref.tags || []).map((t) => h('span', { class: 'tag', text: t }))) : null,
     ref.memo ? h('div', { class: 'ref-memo internal-only' }, '메모: ', ref.memo) : null,
     h('div', { class: 'note-line' },
-      `${ymdOf(ref.capturedAt) || '캡처일 미상'} · `,
+      ref.postedAt ? `게시 ${ymdOf(ref.postedAt)} · ` : `${ymdOf(ref.capturedAt) || '캡처일 미상'} · `,
       ref.canonicalUrl ? h('a', { href: ref.canonicalUrl, target: '_blank', rel: 'noopener noreferrer' }, '원본 링크') : '링크 없음'),
     h('div', { class: 'ref-actions' },
       h('button', { class: 'btn btn-sm', type: 'button', onclick: () => linkToPlan(ref, ws, ctx) }, '기획에 연결'),
