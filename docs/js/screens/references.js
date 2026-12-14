@@ -268,8 +268,8 @@ function openAiCriteria(ctx, ai) {
       ? h('ul', { class: 'ai-rules' }, summary.commentHooks.map((hook) => h('li', {},
         h('b', { text: hook.name }),
         hook.copy.reelEnding ? ` — “${hook.copy.reelEnding}”` : '',
-        hook.bestFor.length ? h('span', { class: 'note-line', text: `쓰는 곳: ${hook.bestFor.join(' · ')}` }) : null,
-        hook.caution ? h('span', { class: 'note-line', text: `주의: ${hook.caution}` }) : null)))
+        hook.bestFor.length ? h('div', { class: 'note-line', text: `쓰는 곳: ${hook.bestFor.join(' · ')}` }) : null,
+        hook.caution ? h('div', { class: 'note-line', text: `주의: ${hook.caution}` }) : null)))
       : null,
     summary?.autoDmFlow
       ? h('div', {},
