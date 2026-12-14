@@ -16,6 +16,7 @@ export function renderSettings(root, ctx) {
   const ws = ctx.store.workspace;
   const slots = ws.settings?.slots || {};
   const live = ctx.store.live || null;
+  const udong = ctx.store.udong || null;
 
   mount(root,
     h('div', { class: 'screen' },
@@ -39,7 +40,11 @@ export function renderSettings(root, ctx) {
 
             live ? h('div', { class: 'note-line', style: { marginTop: '10px' } },
               `유튜브 채널 ${live.externalId} · 마지막 수집 ${dateTimeLabel(live.collectedAt)} · 영상 ${live.videos}편(쇼츠 ${live.shorts}) · 누적 ${live.historyDays}일`) :
-              h('div', { class: 'note-line', style: { marginTop: '10px' } }, `수집 파일을 읽지 못했습니다${ctx.store.liveError ? `: ${ctx.store.liveError}` : ''}`)),
+              h('div', { class: 'note-line', style: { marginTop: '10px' } }, `수집 파일을 읽지 못했습니다${ctx.store.liveError ? `: ${ctx.store.liveError}` : ''}`),
+
+            udong ? h('div', { class: 'note-line', style: { marginTop: '6px' } },
+              `우동이 저장 보관함 ${udong.account || ''} · ${dateTimeLabel(udong.retrievedAt)} 수집 · 전체 ${udong.totalSavedCount ?? '?'}건 중 최근 ${udong.collectedCount ?? '?'}건, 레퍼런스 반영 ${udong.includedCount}건`) :
+              (ctx.store.udongError ? h('div', { class: 'note-line', style: { marginTop: '6px' } }, `우동이 저장 목록을 읽지 못했습니다: ${ctx.store.udongError}`) : null)),
 
           h('section', { class: 'card' },
             h('div', { class: 'card-head' },
@@ -105,7 +110,7 @@ export function renderSettings(root, ctx) {
             kv('작업공간', `${ws.workspaceId} · schema ${ws.schemaVersion}`),
             kv('시간대', ws.timezone),
             kv('데이터 성격', live ? '인스타 2채널 데모 · 유튜브 실측' : (ws.isSynthetic ? '예 · 가짜 샘플' : '아니오')),
-            kv('외부 요청', live ? 'fixture 1건 · youtube-live.json 1건' : 'fixture 1건 · 외부 호출 0건'),
+            kv('외부 요청', [live ? 'youtube-live.json 1건' : null, ctx.store.udong ? 'udong-references.json 1건' : null, 'fixture 1건'].filter(Boolean).join(' · ')),
             h('div', { class: 'row', style: { marginTop: '10px' } },
               h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
                 await ctx.store.reset();
