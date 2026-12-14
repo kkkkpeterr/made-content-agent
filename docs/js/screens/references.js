@@ -26,42 +26,41 @@ export function renderReferences(root, ctx) {
   mount(root,
     h('div', { class: 'screen' },
       h('div', { class: 'screen-head' },
-        h('div', { style: { flex: '1 1 240px' } },
-          h('div', { class: 'eyebrow', text: 'REFERENCES' }),
-          h('h1', { text: '레퍼런스' })),
+        h('h1', { text: '레퍼런스' }),
         h('div', { class: 'head-actions' },
           h('button', { class: 'btn', type: 'button', onclick: () => go('#/settings') }, '가져오기'),
           h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openAddRef(ctx) }, '레퍼런스 추가'))),
 
-      h('div', { class: 'card card-flat', style: { marginBottom: '14px' } },
-        h('div', { class: 'row', style: { gap: '10px' } },
-          h('div', { class: 'field', style: { flex: '1 1 220px' } },
-            h('label', { for: 'ref-q', text: '검색' }),
-            h('input', {
-              id: 'ref-q', type: 'search', placeholder: '계정·문구·태그·메모',
-              value: ui.q,
-              oninput: (e) => { ui.q = e.target.value; filterCards(ws); },
-            })),
-          h('div', { class: 'field' },
-            h('label', { for: 'ref-platform', text: '채널' }),
-            h('select', { id: 'ref-platform', onchange: (e) => { ui.platform = e.target.value; ctx.rerender(); } },
-              h('option', { value: 'all', selected: ui.platform === 'all' }, '전체'),
-              h('option', { value: 'instagram', selected: ui.platform === 'instagram' }, 'Instagram'),
-              h('option', { value: 'youtube', selected: ui.platform === 'youtube' }, 'YouTube'))),
-          h('div', { class: 'field' },
-            h('label', { for: 'ref-tag', text: '태그' }),
-            h('select', { id: 'ref-tag', onchange: (e) => { ui.tag = e.target.value; ctx.rerender(); } },
-              h('option', { value: 'all', selected: ui.tag === 'all' }, '전체'),
-              tags.map((t) => h('option', { value: t, selected: ui.tag === t }, t)))),
-          h('div', { class: 'field' },
-            h('label', { for: 'ref-reuse', text: '재활용' }),
-            h('select', { id: 'ref-reuse', onchange: (e) => { ui.reuse = e.target.value; ctx.rerender(); } },
-              h('option', { value: 'all', selected: ui.reuse === 'all' }, '전체'),
-              Object.entries(REUSE_LABEL).map(([v, label]) => h('option', { value: v, selected: ui.reuse === v }, label)))))),
+      h('div', { class: 'filter-bar' },
+        h('div', { class: 'field grow' },
+          h('label', { for: 'ref-q', text: '검색' }),
+          h('input', {
+            id: 'ref-q', type: 'search', placeholder: '계정·문구·태그·메모',
+            value: ui.q,
+            oninput: (e) => { ui.q = e.target.value; filterCards(ws); },
+          })),
+        h('div', { class: 'field' },
+          h('label', { for: 'ref-platform', text: '채널' }),
+          h('select', { id: 'ref-platform', onchange: (e) => { ui.platform = e.target.value; ctx.rerender(); } },
+            h('option', { value: 'all', selected: ui.platform === 'all' }, '전체'),
+            h('option', { value: 'instagram', selected: ui.platform === 'instagram' }, 'Instagram'),
+            h('option', { value: 'youtube', selected: ui.platform === 'youtube' }, 'YouTube'))),
+        h('div', { class: 'field' },
+          h('label', { for: 'ref-tag', text: '태그' }),
+          h('select', { id: 'ref-tag', onchange: (e) => { ui.tag = e.target.value; ctx.rerender(); } },
+            h('option', { value: 'all', selected: ui.tag === 'all' }, '전체'),
+            tags.map((t) => h('option', { value: t, selected: ui.tag === t }, t)))),
+        h('div', { class: 'field' },
+          h('label', { for: 'ref-reuse', text: '재활용' }),
+          h('select', { id: 'ref-reuse', onchange: (e) => { ui.reuse = e.target.value; ctx.rerender(); } },
+            h('option', { value: 'all', selected: ui.reuse === 'all' }, '전체'),
+            Object.entries(REUSE_LABEL).map(([v, label]) => h('option', { value: v, selected: ui.reuse === v }, label))))),
 
-      h('div', { class: 'row', style: { marginBottom: '10px' } },
-        badge(`${filtered.length} / ${refs.length}건`, 'gold'),
-        h('span', { class: 'card-sub' }, '남의 릴스 조회·저장수는 공식 API로 못 가져옵니다. 없는 숫자는 0이 아니라 ‘미확인’입니다.')),
+      h('div', { class: 'toolbar', style: { marginBottom: '12px' } },
+        h('span', { style: { fontSize: '13px', fontWeight: '650', color: 'var(--navy)' } },
+          `${filtered.length}`, h('span', { style: { color: 'var(--muted)', fontWeight: '500' } }, ` / ${refs.length}건`)),
+        h('span', { class: 'spacer' }),
+        h('span', { class: 'note-line', text: '외부 계정 지표는 공식 API 미세공 · 없는 값은 0이 아니라 미확인' })),
 
       filtered.length
         ? h('div', { class: 'ref-grid', id: 'ref-grid' }, filtered.map((ref) => {
@@ -70,11 +69,7 @@ export function renderReferences(root, ctx) {
           return card;
         }))
         : emptyState('조건에 맞는 레퍼런스가 없습니다', '필터를 풀거나 새 레퍼런스를 추가하세요.',
-          h('button', { class: 'btn btn-gold', type: 'button', onclick: () => openAddRef(ctx) }, '레퍼런스 추가')),
-
-      h('div', { class: 'callout', style: { marginTop: '16px' } },
-        h('span', { class: 'co-body' },
-          '중복 판정은 platform + externalId를 먼저 보고, 없으면 추적 파라미터를 뺀 정규화 URL로 봅니다. 같은 것을 또 추가하면 새 카드가 아니라 기존 카드를 열거나 값을 병합합니다.'))
+          h('button', { class: 'btn btn-gold', type: 'button', onclick: () => openAddRef(ctx) }, '레퍼런스 추가'))
     )
   );
 }
@@ -96,22 +91,22 @@ function refCard(ref, ws, ctx) {
 
   return h('article', { class: 'ref-card' },
     h('div', { class: 'ref-top' },
-      badge(PLATFORM_LABEL[ref.platform] || ref.platform, ref.platform === 'youtube' ? 'danger' : 'gold'),
+      badge(PLATFORM_LABEL[ref.platform] || ref.platform, 'ghost'),
+      h('span', { class: 'ref-account', text: ref.accountLabel || '계정 미상' }),
       badge(REUSE_LABEL[ref.reuseStatus] || ref.reuseStatus, ref.reuseStatus === 'planned' ? 'ok' : 'ghost')),
-    h('div', { class: 'ref-account', text: ref.accountLabel || '계정 미상' }),
     ref.hook?.first3sText ? h('div', { class: 'ref-hook' }, `“${ref.hook.first3sText}”`) : h('div', { class: 'ref-hook', style: { color: 'var(--muted)' } }, '첫 3초 문구 미입력'),
     ref.hook?.visual ? h('div', { class: 'ref-memo' }, '화면: ', ref.hook.visual) : null,
     h('div', { class: 'ref-metrics' },
       metricCell('조회', ref.metrics?.views),
       metricCell('좋아요', ref.metrics?.likes),
       metricCell('저장', ref.metrics?.saves)),
-    h('div', { class: 'row', style: { gap: '4px' } }, (ref.tags || []).map((t) => h('span', { class: 'tag', text: t }))),
+    (ref.tags || []).length ? h('div', { class: 'row', style: { gap: '4px' } }, (ref.tags || []).map((t) => h('span', { class: 'tag', text: t }))) : null,
     ref.memo ? h('div', { class: 'ref-memo internal-only' }, '메모: ', ref.memo) : null,
-    h('div', { class: 'card-sub' },
+    h('div', { class: 'note-line' },
       `${ymdOf(ref.capturedAt) || '캡처일 미상'} · `,
       ref.canonicalUrl ? h('a', { href: ref.canonicalUrl, target: '_blank', rel: 'noopener noreferrer' }, '원본 링크') : '링크 없음'),
     h('div', { class: 'ref-actions' },
-      h('button', { class: 'btn btn-sm btn-gold', type: 'button', onclick: () => linkToPlan(ref, ws, ctx) }, '기획에 연결'),
+      h('button', { class: 'btn btn-sm', type: 'button', onclick: () => linkToPlan(ref, ws, ctx) }, '기획에 연결'),
       h('button', { class: 'btn btn-sm internal-only', type: 'button', onclick: () => openEditRef(ref, ctx) }, '메모·태그 수정'),
       h('button', { class: 'btn btn-sm btn-quiet', type: 'button', onclick: () => openDetail(ref, ws) }, '자세히')));
 }
@@ -157,8 +152,7 @@ function openEditRef(ref, ctx) {
   const memo = h('textarea', { id: 'ref-memo', rows: '4' }, ref.memo || '');
   const tags = h('input', { id: 'ref-tags', type: 'text', value: (ref.tags || []).join(', ') });
   const body = openDrawer('메모·태그 수정',
-    h('div', { class: 'callout info' }, h('span', { class: 'co-body' },
-      `지금 revision ${ref.revision} 기준으로 저장합니다. 그 사이 다른 곳에서 바뀌었으면 갱신이 거부되고 차이가 표시됩니다.`)),
+    h('div', { class: 'note-line', text: `지금 revision ${ref.revision} 기준으로 저장합니다. 그 사이 바뀌었으면 갱신을 거부하고 차이를 보여줍니다.` }),
     field('메모', memo),
     field('태그', tags, '쉼표로 구분'),
     h('div', { class: 'row' },

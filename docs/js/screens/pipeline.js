@@ -25,29 +25,30 @@ export function renderPipeline(root, ctx) {
   mount(root,
     h('div', { class: 'screen' },
       h('div', { class: 'screen-head' },
-        h('div', { style: { flex: '1 1 240px' } },
-          h('div', { class: 'eyebrow', text: 'PIPELINE' }),
-          h('h1', { text: '캘린더 · 제작' })),
+        h('h1', { text: '캘린더 · 제작' }),
         h('div', { class: 'head-actions' },
           h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openNewItem(ctx) }, '새 카드'))),
 
-      h('div', { class: 'row', style: { marginBottom: '12px' } },
-        h('button', { class: 'chip', type: 'button', 'aria-pressed': String(ui.view === 'calendar'), onclick: () => { ui.view = 'calendar'; ctx.rerender(); } }, '달력'),
-        h('button', { class: 'chip', type: 'button', 'aria-pressed': String(ui.view === 'kanban'), onclick: () => { ui.view = 'kanban'; ctx.rerender(); } }, '칸반'),
-        h('span', { class: 'card-sub', text: `카드 ${items.length}개 · 예약은 내부 일정, 발행은 확인한 링크·시각만 기록` })),
+      h('div', { class: 'toolbar' },
+        h('div', { class: 'seg', role: 'group', 'aria-label': '보기 방식' },
+          h('button', { type: 'button', 'aria-pressed': String(ui.view === 'calendar'), onclick: () => { ui.view = 'calendar'; ctx.rerender(); } }, '달력'),
+          h('button', { type: 'button', 'aria-pressed': String(ui.view === 'kanban'), onclick: () => { ui.view = 'kanban'; ctx.rerender(); } }, '칸반')),
+        h('span', { class: 'spacer' }),
+        h('span', { class: 'note-line', text: `카드 ${items.length}개 · 발행은 확인한 링크·시각만 기록` })),
 
       ui.view === 'calendar' ? calendarView(items, ctx) : kanbanView(items, ctx),
 
-      brokenItems.length ? h('div', { style: { marginTop: '18px' } },
-        sectionTitle('검토 목록', '파일 누락·깨진 참조'),
-        h('div', { class: 'stack' }, brokenItems.map((item) => h('div', { class: 'callout danger' },
-          h('span', { class: 'co-body' },
-            `${item.title} — ${describeBroken(item, ws)}`))))) : null,
+      brokenItems.length ? reviewList(brokenItems, ws) : null
+    )
+  );
+}
 
-      h('div', { class: 'callout info', style: { marginTop: '16px' } },
-        h('span', { class: 'co-body' },
-          '모바일에서는 드래그 대신 카드 상세의 상태 메뉴로 단계를 옮깁니다. 파일은 참조만 저장하고 바이너리는 레포·브라우저 DB에 넣지 않습니다.'))
-    ));
+function reviewList(brokenItems, ws) {
+  return h('div', { style: { marginTop: '18px' } },
+    sectionTitle('검토 목록', `파일 누락·깨진 참조 ${brokenItems.length}건`),
+    h('div', { class: 'stack' },
+      brokenItems.map((item) => h('div', { class: 'callout danger' },
+        h('span', { class: 'co-body', text: `${item.title} — ${describeBroken(item, ws)}` })))));
 }
 
 function hasBrokenRefs(item, ws) {
@@ -117,9 +118,9 @@ function calendarView(items, ctx) {
             h('button', { class: 'btn btn-sm btn-gold', type: 'button', onclick: () => openNewItem(ctx, ui.selected) }, '이 날 새 카드'))),
       h('div', { class: 'card' },
         h('div', { class: 'card-head' }, h('h2', { text: '단계별 현황' })),
-        h('div', { class: 'row' }, STAGE_ORDER.map((stage) => {
+        h('div', { class: 'stage-counts' }, STAGE_ORDER.map((stage) => {
           const count = items.filter((i) => i.stage === stage).length;
-          return h('span', { class: 'badge badge-ghost' }, `${STAGE_LABEL[stage]} ${count}`);
+          return h('span', {}, STAGE_LABEL[stage], h('b', { text: String(count) }));
         })))));
 }
 
@@ -192,12 +193,12 @@ function openItem(itemId, ctx) {
   openDrawer(item.title,
     h('div', { class: 'row' },
       formatBadge(item.format),
-      badge(channelName(ws, item.channelId), 'gold'),
+      badge(channelName(ws, item.channelId), 'ghost'),
       badge(`revision ${item.revision}`, 'ghost'),
       item.postId ? badge(`게시물 연결 ${item.postId}`, 'ok') : null),
 
     h('div', { class: 'form-grid' },
-      field('단계', stageSelect, '모바일에서도 이 메뉴로 이동'),
+      field('단계', stageSelect),
       field('담당', ownerSelect),
       field('예정일 (내부 일정)', dateInput),
       field('차단 사유', blockerInput)),
@@ -235,8 +236,7 @@ function openItem(itemId, ctx) {
       : callout('완성 파일 참조가 없습니다. 파일은 참조만 저장합니다(바이너리 업로드 없음).', 'danger'),
 
     sectionTitle('발행 기록', '예약과 분리'),
-    h('div', { class: 'callout info' }, h('span', { class: 'co-body' },
-      '발행은 플랫폼에서 확인한 게시 링크와 시각을 입력해야 기록됩니다. 이 데모는 실제 발행을 실행하지 않습니다.')),
+    h('div', { class: 'note-line', text: '플랫폼에서 확인한 게시 링크와 시각을 입력해야 기록됩니다. 이 데모는 발행을 실행하지 않습니다.' }),
     h('div', { class: 'form-grid' },
       field('게시 링크', linkInput),
       field('게시 시각', publishedInput)),
@@ -327,8 +327,7 @@ function openRequestTask(itemId, ctx) {
     h('div', { class: 'card-sub' }, `카드: ${item.title} · baseRevision ${item.revision}`),
     field('종류', kind),
     field('요청 메모', note),
-    h('div', { class: 'callout' }, h('span', { class: 'co-body' },
-      'AI는 초안만 씁니다. 승인과 게시는 분리되어 있고, 승인해도 발행은 실행되지 않습니다.')),
+    h('div', { class: 'note-line', text: 'AI는 초안만 씁니다. 승인과 게시는 분리되어 있고, 승인해도 발행은 실행되지 않습니다.' }),
     h('div', { class: 'row' },
       h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => {
         const id = nextId('task', ws.handoffs);

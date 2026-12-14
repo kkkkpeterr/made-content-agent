@@ -1,6 +1,6 @@
 import { h, mount } from '../ui/dom.js';
 import { dateTimeLabel } from '../ui/format.js';
-import { badge, callout, emptyState, sectionTitle, STATUS_LABEL, KIND_LABEL, channelName } from '../ui/bits.js';
+import { badge, emptyState, sectionTitle, STATUS_LABEL, KIND_LABEL, channelName } from '../ui/bits.js';
 import { openDrawer, toast, closeDrawer } from '../ui/toast.js';
 import { nowIso, nextId } from '../domain/merge.js';
 import { go } from '../router.js';
@@ -39,19 +39,17 @@ export function renderCollab(root, ctx) {
   mount(root,
     h('div', { class: 'screen' },
       h('div', { class: 'screen-head' },
-        h('div', { style: { flex: '1 1 240px' } },
-          h('div', { class: 'eyebrow', text: 'HANDOFF' }),
-          h('h1', { text: 'AI 협업' })),
+        h('h1', { text: 'AI 협업' }),
         h('div', { class: 'head-actions' },
           badge(`충돌 ${handoffs.filter(isConflict).length}건`, handoffs.some(isConflict) ? 'danger' : 'ghost'))),
 
-      h('div', { class: 'kpi-grid', style: { marginBottom: '14px' } },
-        queues.slice(0, 4).map((q) => h('div', { class: 'metric-card' },
-          h('div', { class: 'metric-label', text: q.label }),
-          h('div', { class: 'metric-value' }, String(q.items.length)),
-          h('div', { class: 'metric-foot' }, q.items.length ? `${q.items.filter((t) => t.status === 'awaiting_review').length}건 검토 대기` : '대기 없음')))),
+      h('div', { class: 'kpi-grid', style: { marginBottom: '16px' } },
+        queues.slice(0, 4).map((q) => h('div', { class: 'kpi' },
+          h('div', { class: 'kpi-label', text: q.label }),
+          h('div', { class: 'kpi-value', text: String(q.items.length) }),
+          h('div', { class: 'kpi-note', text: q.items.length ? `검토 대기 ${q.items.filter((t) => t.status === 'awaiting_review').length}건` : '대기 없음' })))),
 
-      h('div', { class: 'row', style: { marginBottom: '12px' } },
+      h('div', { class: 'chip-wrap', style: { marginBottom: '14px' } },
         FILTERS.map((f) => h('button', {
           class: 'chip', type: 'button', 'aria-pressed': String(ui.filter === f.id),
           onclick: () => { ui.filter = f.id; ctx.rerender(); },
@@ -62,17 +60,14 @@ export function renderCollab(root, ctx) {
         : emptyState('대기열이 비었습니다', '카드 상세에서 ‘AI 협업 요청’을 눌러 새 요청을 만들 수 있습니다.',
           h('button', { class: 'btn btn-gold', type: 'button', onclick: () => go('#/pipeline') }, '캘린더·제작으로 이동')),
 
-      sectionTitle('쓰기 권한 분리', '누가 무엇을 쓸 수 있는지'),
-      h('div', { class: 'card card-flat' },
-        h('ul', { style: { display: 'grid', gap: '6px', fontSize: '13px', color: 'var(--muted)' } },
-          h('li', {}, h('b', { style: { color: 'var(--navy)' } }, '우동이'), ' — imports/udong-* (레퍼런스·가져온 지표·일정 원본)'),
-          h('li', {}, h('b', { style: { color: 'var(--navy)' } }, '동동이'), ' — handoff/copy-* 초안만. 원본 지표·발행 시각 수정 불가'),
-          h('li', {}, h('b', { style: { color: 'var(--navy)' } }, '코덱스'), ' — 코드·fixture·검증 파일만. 실데이터 커밋 금지'),
-          h('li', {}, h('b', { style: { color: 'var(--navy)' } }, '운영자'), ' — 승인·단계·자산 연결. 게시 실행은 별도 승인'))),
-
-      h('div', { class: 'callout', style: { marginTop: '16px' } },
-        h('span', { class: 'co-body' },
-          '승인과 게시는 분리되어 있습니다. 여기서 승인해도 플랫폼에는 아무것도 올라가지 않습니다. 이 데모의 외부 호출은 0건입니다.')))
+      sectionTitle('쓰기 권한', '승인은 게시가 아닙니다'),
+      h('div', { class: 'card' },
+        h('div', { class: 'roles' },
+          h('div', {}, h('b', {}, '우동이'), h('span', {}, 'imports/udong-* — 레퍼런스·가져온 지표·일정 원본')),
+          h('div', {}, h('b', {}, '동동이'), h('span', {}, 'handoff/copy-* 초안만. 원본 지표·발행 시각 수정 불가')),
+          h('div', {}, h('b', {}, '코덱스'), h('span', {}, '코드·fixture·검증 파일만. 실데이터 커밋 금지')),
+          h('div', {}, h('b', {}, '운영자'), h('span', {}, '승인·단계·자산 연결. 게시 실행은 별도 승인'))))
+    )
   );
 }
 

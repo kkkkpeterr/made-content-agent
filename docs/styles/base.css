@@ -1,29 +1,31 @@
 :root {
-  --ivory: #faf7f0;
-  --ivory-2: #f3eee3;
+  /* 종이·잉크: 실무 툴(에디토리얼) 톤 */
   --paper: #ffffff;
-  --navy: #12233a;
-  --navy-soft: #1d3350;
-  --navy-line: #24405f;
-  --ink: #1b2a3d;
-  --muted: #6b7a8c;
-  --muted-2: #8b97a6;
-  --gold: #b08a46;
-  --gold-soft: #e7dcc4;
-  --gold-bg: #f6efdf;
-  --line: #e2dccd;
-  --ok: #2f6b4f;
-  --ok-bg: #e8f1ec;
+  --ivory: #f7f5f0;
+  --ivory-2: #efece3;
+  --navy: #152233;
+  --navy-soft: #1e2f44;
+  --navy-line: #26374a;
+  --ink: #1c2733;
+  --muted: #64707d;
+  --muted-2: #7f8994;
+  --gold: #a07f43;
+  --gold-soft: #ddd0b4;
+  --gold-bg: #f8f2e6;
+  --line: #e4ddd0;
+  --line-strong: #d5ccbb;
+  --ok: #2c6650;
+  --ok-bg: #eef4f0;
   --warn: #8a5a18;
-  --warn-bg: #fbf0dc;
+  --warn-bg: #f9f1e2;
   --danger: #9b3b34;
-  --danger-bg: #fbeae8;
-  --info-bg: #e9eef4;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow: 0 1px 2px rgba(18, 35, 58, 0.06), 0 8px 24px rgba(18, 35, 58, 0.05);
-  --tab-h: 60px;
-  --header-h: 56px;
+  --danger-bg: #fbeceb;
+  --info-bg: #f1f4f8;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --shadow: none;
+  --tab-h: 58px;
+  --header-h: 54px;
 }
 
 * { box-sizing: border-box; }
@@ -35,24 +37,24 @@ html, body {
   color: var(--ink);
   font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
-h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -0.01em; color: var(--navy); }
-h1 { font-size: 20px; }
-h2 { font-size: 17px; }
-h3 { font-size: 15px; }
+h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -0.015em; color: var(--navy); }
+h1 { font-size: 21px; line-height: 1.25; }
+h2 { font-size: 15.5px; line-height: 1.35; }
+h3 { font-size: 14px; }
 p { margin: 0; }
-a { color: var(--navy); text-decoration-color: var(--gold); text-underline-offset: 3px; }
+a { color: var(--navy); text-decoration-color: var(--gold-soft); text-underline-offset: 3px; }
 button { font: inherit; color: inherit; }
 ul { margin: 0; padding: 0; list-style: none; }
 
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 .sr-only {

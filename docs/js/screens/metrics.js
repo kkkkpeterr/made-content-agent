@@ -3,7 +3,7 @@ import { signed, dateTimeLabel, ymdLabel, ymdOf, todayYmd } from '../ui/format.j
 import {
   METRIC_DEFS, computeDelta, latestObservedDate, seriesForPost, sparkPaths, shiftYmd, ymdOfIso,
 } from '../domain/metrics.js';
-import { badge, callout, emptyState, sectionTitle, formatBadge, STAGE_LABEL } from '../ui/bits.js';
+import { badge, emptyState, sectionTitle, formatBadge, FORMAT_LABEL, STAGE_LABEL } from '../ui/bits.js';
 import { openDrawer } from '../ui/toast.js';
 import { go } from '../router.js';
 
@@ -30,80 +30,76 @@ export function renderMetrics(root, ctx) {
   mount(root,
     h('div', { class: 'screen' },
       h('div', { class: 'screen-head' },
-        h('div', { style: { flex: '1 1 240px' } },
-          h('div', { class: 'eyebrow', text: 'HOME · METRICS' }),
-          h('h1', { text: '홈 · 성과' })),
-        h('div', { class: 'head-actions' },
-          badge(`기준일 ${ymdLabel(asOf)}`, 'gold'),
-          badge(lastCaptured ? `마지막 관측 ${dateTimeLabel(lastCaptured)}` : '관측 없음', 'ghost'))),
+        h('h1', { text: '홈 · 성과' }),
+        h('div', { class: 'head-meta' },
+          h('span', { text: `기준일 ${ymdLabel(asOf)}` }),
+          h('span', { class: 'sep', text: '·', 'aria-hidden': 'true' }),
+          h('span', { text: lastCaptured ? `마지막 관측 ${dateTimeLabel(lastCaptured)}` : '관측 없음' }))),
 
-      h('div', { class: 'chip-scroll', role: 'group', 'aria-label': '채널 선택' },
+      h('div', { class: 'chip-wrap', role: 'group', 'aria-label': '채널 선택' },
         channels.map((ch) => h('button', {
           class: 'chip',
           type: 'button',
           'aria-pressed': String(ch.id === ui.channelId),
           onclick: () => { ui.channelId = ch.id; ctx.rerender(); },
-        }, h('span', { class: 'dot' }), `${ch.handle || ch.label}`, h('span', { class: 'badge badge-ghost', style: { marginLeft: '2px' } }, ch.platform === 'youtube' ? 'YT' : 'IG')))),
+        }, h('span', { class: 'dot', 'aria-hidden': 'true' }), `${ch.handle || ch.label}`,
+        h('span', { class: 'chip-tag', text: ch.platform === 'youtube' ? 'YT' : 'IG' })))),
 
       h('div', { class: 'section-title' },
-        h('div', { class: 'row', style: { flex: '1 1 auto' } },
-          h('h2', { text: `${channel?.label || ''} · 최근 ${ui.range}일` }),
-          badge(tracked.eligible === 0 ? '기준점 없음' : `추적 ${tracked.tracked}/${tracked.eligible + tracked.later}개`, tracked.tracked ? 'ok' : 'warn')),
-        h('div', { class: 'row' },
+        h('h2', { text: `${channel?.label || ''} · 최근 ${ui.range}일` }),
+        h('span', { class: 'note-line',
+          text: `${mdLabel(from)} → ${mdLabel(asOf)} · ` + (tracked.eligible === 0 ? '기준점 없음' : `추적 ${tracked.tracked}/${tracked.eligible + tracked.later}개`) }),
+        h('div', { class: 'seg', role: 'group', 'aria-label': '기간 선택' },
           [7, 28].map((n) => h('button', {
-            class: 'chip', type: 'button', 'aria-pressed': String(ui.range === n),
+            type: 'button', 'aria-pressed': String(ui.range === n),
             onclick: () => { ui.range = n; ctx.rerender(); },
           }, `${n}일`)))),
 
-      h('div', { class: 'kpi-grid', style: { marginBottom: '14px' } },
-        deltas.map(({ def, delta }) => metricCard(def, delta, from, asOf))),
+      h('div', { class: 'kpi-grid' },
+        deltas.map(({ def, delta }) => kpiCell(def, delta, from, asOf))),
 
       deltaNote(tracked, from, asOf),
 
-      sectionTitle('게시물별 성과', `게시물 ${posts.length}개 · 누적 스냅샷 차이 기준`),
+      sectionTitle('게시물별 성과', `게시물 ${posts.length}개`),
       posts.length ? postTable(posts, ws, from, asOf, ctx) : emptyState('게시물이 없습니다', '이 채널에 추적 중인 게시물이 아직 없습니다.'),
 
-      sectionTitle('연결된 기획', '이 채널의 제작 카드'),
-      linkedItems(ws, channel?.id, ctx),
-
-      h('div', { class: 'callout info', style: { marginTop: '16px' } },
-        h('span', { class: 'co-body' },
-          '일별 이력·공유·저장수는 1단계 가짜 데이터 기준입니다. 실제 연동(2단계)에서는 YouTube Analytics 승인 없이는 기간별 정확한 값이 나오지 않아 ‘미확인’으로 남습니다.'))
+      sectionTitle('연결된 기획', `카드 ${(ws.contentItems || []).filter((i) => i.channelId === channel?.id).length}개`),
+      linkedItems(ws, channel?.id, ctx)
     )
   );
 }
 
-function metricCard(def, delta, from, to) {
+function mdLabel(ymd) {
+  if (!ymd) return '—';
+  const [, m, d] = ymd.split('-');
+  return `${Number(m)}.${Number(d)}`;
+}
+
+function kpiCell(def, delta, from, to) {
   const unknown = delta.value == null;
   const unknownLabel = delta.unsupported ? '미지원' : '미확인';
-  const foot = unknown
+  const note = unknown
     ? (delta.unsupported
-      ? '이 지표는 연동에서 제공되지 않습니다'
+      ? '연동에 없는 지표'
       : delta.fromMissing
-        ? '기준이 될 관측이 없습니다'
-        : delta.unavailable.length
-          ? '가져온 값에 이 지표가 없습니다'
-          : delta.tracked
-            ? `${delta.tracked}개 게시물만 추적`
-            : '값이 있는 게시물이 없습니다')
-    : `${ymdLabel(from)} → ${ymdLabel(to)} · 추적 ${delta.tracked}/${delta.eligible + delta.later}개`;
-  return h('div', { class: 'metric-card' },
-    h('div', { class: 'metric-label' }, def.label,
-      def.key === 'saves' && delta.unsupported ? h('span', { class: 'badge badge-ghost' }, '미지원') : null),
-    h('div', { class: `metric-value ${unknown ? 'is-unknown' : ''}` }, unknown ? unknownLabel : signed(delta.value)),
-    h('div', { class: 'metric-foot' }, foot));
+        ? '기준 관측 없음'
+        : '가져온 값 없음')
+    : `${mdLabel(from)} → ${mdLabel(to)}`;
+  const tone = unknown ? '' : delta.value > 0 ? ' is-up' : delta.value < 0 ? ' is-down' : '';
+  return h('div', { class: 'kpi' },
+    h('div', { class: 'kpi-label' }, def.label),
+    h('div', { class: `kpi-value${unknown ? ' is-unknown' : tone}` }, unknown ? unknownLabel : signed(delta.value)),
+    h('div', { class: 'kpi-note', text: note }));
 }
 
 function deltaNote(delta, from, to) {
   const parts = [];
-  if (delta.later) parts.push(`기준일(${ymdLabel(from)}) 이후 게시물 ${delta.later}개는 변화량에서 제외`);
-  if (delta.missing.length) parts.push(`끝점이 없는 게시물 ${delta.missing.length}개는 ‘미확인’`);
-  if (delta.unavailable.length) parts.push(`값이 제공되지 않는 게시물 ${delta.unavailable.length}개 포함`);
+  if (delta.later) parts.push(`기준일 이후 게시물 ${delta.later}개 제외`);
+  if (delta.missing.length) parts.push(`끝점 없는 게시물 ${delta.missing.length}개는 미확인`);
+  if (delta.unavailable.length) parts.push(`값 없는 게시물 ${delta.unavailable.length}개 포함`);
   if (!parts.length) return null;
-  return h('div', { class: 'callout', style: { marginBottom: '4px' } },
-    h('span', { class: 'co-body' },
-      `${ymdLabel(from)} → ${ymdLabel(to)} 계산 규칙: `, parts.join(' · '),
-      ' — 확인된 0은 0으로, 누락은 0이 아니라 ‘미확인’으로 표시합니다.'));
+  return h('div', { class: 'note-line', style: { marginTop: '8px' } },
+    h('b', { text: `${mdLabel(from)} → ${mdLabel(to)}` }), ' · ', parts.join(' · '));
 }
 
 function postMeta(ws, post, from, asOf) {
@@ -152,7 +148,7 @@ function postTable(posts, ws, from, asOf, ctx) {
     return h('button', { class: 'mini-row', type: 'button', onclick: () => openPost(post, ws, ctx) },
       h('div', {},
         h('div', { class: 'mini-title', text: post.title }),
-        h('div', { class: 'mini-sub', text: `${ymdOf(post.publishedAt)} · ${post.format && post.format.toUpperCase()}` })),
+        h('div', { class: 'mini-sub', text: `${ymdOf(post.publishedAt)} · ${FORMAT_LABEL[post.format] || post.format || '—'}` })),
       h('div', { style: { textAlign: 'right' } }, sparkline(meta.series.views)),
       h('div', { class: 'mini-metrics' },
         h('span', {}, '조회 ', h('b', {}, valueOrUnknown(lastValues.views))),
@@ -163,7 +159,7 @@ function postTable(posts, ws, from, asOf, ctx) {
 
   return h('div', {},
     h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
-      h('caption', { text: '행을 누르면 게시물 상세가 열립니다. 값은 마지막으로 확인된 누적값입니다.' }),
+      h('caption', { class: 'sr-only', text: '게시물별 성과. 행을 누르면 게시물 상세가 열립니다.' }),
       head, body)),
     cards);
 }
@@ -226,8 +222,8 @@ function openPost(post, ws, ctx) {
         h('th', {}, '기준일'), h('th', { class: 'num' }, '조회'), h('th', { class: 'num' }, '좋아요'),
         h('th', { class: 'num' }, '댓글'), h('th', { class: 'num' }, '저장'), h('th', {}, '출처'))),
       h('tbody', {}, rows)),
-    h('div', { class: 'callout info' },
-      h('span', { class: 'co-body' }, '누적값 스냅샷입니다. 두 기준일의 같은 지표·정의 차이만 변화량으로 셉니다. 저장수는 인스타 연동 전까지 ‘미확인’, 유튜브는 ‘미지원’입니다.')),
+    h('div', { class: 'note-line' },
+      '누적값 스냅샷 · 같은 지표의 두 기준일 차이만 변화량으로 셈 · 저장수는 인스타 미확인, 유튜브 미지원'),
     h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { go('#/pipeline'); } }, '연결된 기획 보기'));
 }
 

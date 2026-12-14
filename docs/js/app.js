@@ -39,12 +39,7 @@ function navLinks(mode) {
 
 function renderNav() {
   const desktop = document.getElementById('nav-desktop');
-  mount(desktop,
-    h('div', { class: 'nav-title', text: 'WORKSPACE' }),
-    navLinks('desktop'),
-    h('div', { class: 'nav-foot' },
-      h('div', {}, '가짜 fixture · 외부 호출 0건'),
-      h('div', {}, 'schema 1.0.0 · Asia/Seoul')));
+  mount(desktop, navLinks('desktop'));
 
   mount(document.getElementById('nav-tablet'), navLinks('tablet'));
   mount(document.getElementById('tabbar'), navLinks('tab'));
