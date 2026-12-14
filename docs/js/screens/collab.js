@@ -43,7 +43,7 @@ export function renderCollab(root, ctx) {
           h('div', { class: 'eyebrow', text: 'HANDOFF' }),
           h('h1', { text: 'AI 협업' })),
         h('div', { class: 'head-actions' },
-          badge(`충돌 ${handoffs.filter(isConflict).length}건`, isConflict(handoffs.find((t) => true)) ? 'warn' : 'ghost'))),
+          badge(`충돌 ${handoffs.filter(isConflict).length}건`, handoffs.some(isConflict) ? 'danger' : 'ghost'))),
 
       h('div', { class: 'kpi-grid', style: { marginBottom: '14px' } },
         queues.slice(0, 4).map((q) => h('div', { class: 'metric-card' },
@@ -204,6 +204,12 @@ async function resolve(t, choice, ctx) {
       taskIds: [],
       evidenceRef: 'e_plan',
     });
+    const h0 = ctx.store.handoff(t.id);
+    if (h0) {
+      await ctx.store.edit('handoffs', t.id, {
+        status: 'approved', approval: { approver: '영운', at: nowIso(), note: '새 복사본으로 분리' },
+      }, h0.revision);
+    }
     toast('새 복사본 카드를 만들었습니다.', 'ok');
   }
 }
