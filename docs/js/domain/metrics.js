@@ -55,6 +55,14 @@ function endpoint(series, ymd) {
  * @returns {{value:number|null, tracked:number, eligible:number, later:number, missing:string[], unavailable:string[], unsupported:boolean, fromMissing:boolean}}
  */
 export function computeDelta({ posts, snapshots, metric, from, to, evidence = {} }) {
+  const postIds = new Set(posts.map((p) => p.id));
+  const metricEvidence = snapshots
+    .filter((s) => postIds.has(s.postId))
+    .map((s) => s.evidenceByMetric?.[metric])
+    .filter(Boolean);
+  const allUnsupported = metricEvidence.length > 0
+    && metricEvidence.every((id) => evidence[id]?.reason === 'UNSUPPORTED');
+
   const eligiblePosts = posts.filter((p) => {
     const published = ymdOfIso(p.publishedAt);
     return published != null && published <= from;
@@ -87,7 +95,7 @@ export function computeDelta({ posts, snapshots, metric, from, to, evidence = {}
     tracked += 1;
   }
 
-  const unsupported = eligiblePosts.length > 0 && unsupportedRows === eligiblePosts.length && tracked === 0;
+  const unsupported = allUnsupported && tracked === 0;
   return {
     value: tracked > 0 ? sum : null,
     tracked,

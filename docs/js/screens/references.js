@@ -70,7 +70,7 @@ export function renderReferences(root, ctx) {
           return card;
         }))
         : emptyState('조건에 맞는 레퍼런스가 없습니다', '필터를 풀거나 새 레퍼런스를 추가하세요.',
-          h('button', { class: 'btn btn-gold', type: 'button', onclick: () => openAddRef(ctx) }, '레퍼런스 추가'))),
+          h('button', { class: 'btn btn-gold', type: 'button', onclick: () => openAddRef(ctx) }, '레퍼런스 추가')),
 
       h('div', { class: 'callout', style: { marginTop: '16px' } },
         h('span', { class: 'co-body' },
