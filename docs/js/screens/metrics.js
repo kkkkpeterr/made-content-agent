@@ -77,7 +77,15 @@ function metricCard(def, delta, from, to) {
   const unknown = delta.value == null;
   const unknownLabel = delta.unsupported ? '미지원' : '미확인';
   const foot = unknown
-    ? (delta.unsupported ? '이 지표는 연동에서 제공되지 않습니다' : delta.fromMissing ? '기준점이 없습니다' : `${delta.tracked}개 게시물만 추적`)
+    ? (delta.unsupported
+      ? '이 지표는 연동에서 제공되지 않습니다'
+      : delta.fromMissing
+        ? '기준이 될 관측이 없습니다'
+        : delta.unavailable.length
+          ? '가져온 값에 이 지표가 없습니다'
+          : delta.tracked
+            ? `${delta.tracked}개 게시물만 추적`
+            : '값이 있는 게시물이 없습니다')
     : `${ymdLabel(from)} → ${ymdLabel(to)} · 추적 ${delta.tracked}/${delta.eligible + delta.later}개`;
   return h('div', { class: 'metric-card' },
     h('div', { class: 'metric-label' }, def.label,
