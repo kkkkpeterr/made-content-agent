@@ -57,12 +57,13 @@ test('JSON 가져오기: 같은 id는 갱신, revision이 다르면 충돌', () 
   assert.equal(refItems[1].action, 'conflict');
 });
 
-test('URL 정규화로 추적 파라미터 중복을 잡는다', () => {
+test('URL 정규화로 www·추적 파라미터 중복을 잡는다', () => {
   const a = normalizeUrl('https://www.example.invalid/reel/abc/?utm_source=ig&igshid=xyz');
   const b = normalizeUrl('https://example.invalid/reel/abc');
   assert.equal(new URL(a).search, '');
+  assert.equal(a, b, 'www와 추적 파라미터를 뺀 URL이 같아야 한다');
   assert.equal(referenceKey({ platform: 'instagram', externalId: null, canonicalUrl: a }),
-    referenceKey({ platform: 'instagram', externalId: null, canonicalUrl: b.replace('www.', '') }));
+    referenceKey({ platform: 'instagram', externalId: null, canonicalUrl: b }));
   const dup = findDuplicate(
     [{ id: 'ref_01', platform: 'instagram', externalId: null, canonicalUrl: 'https://example.invalid/reel/abc' }],
     { platform: 'instagram', externalId: null, canonicalUrl: 'https://example.invalid/reel/abc?igshid=1' },

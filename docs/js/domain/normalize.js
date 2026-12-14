@@ -15,6 +15,8 @@ export function normalizeUrl(raw) {
     return String(raw).trim().toLowerCase();
   }
   url.hash = '';
+  url.protocol = url.protocol.toLowerCase();
+  url.hostname = url.hostname.toLowerCase().replace(/^www\./, '');
   const keep = new URLSearchParams();
   for (const [key, value] of url.searchParams.entries()) {
     if (TRACKING.some((re) => re.test(key))) continue;
@@ -46,8 +48,8 @@ export function referenceKey(ref) {
 export function findDuplicate(list, candidate) {
   const candidateUrl = normalizeUrl(candidate.canonicalUrl || candidate.url);
   return list.find((item) => {
+    if (candidate.platform && item.platform && candidate.platform !== item.platform) return false;
     if (candidate.externalId && item.externalId
-      && candidate.platform === item.platform
       && String(candidate.externalId).trim() === String(item.externalId).trim()) return true;
     const itemUrl = normalizeUrl(item.canonicalUrl || item.url);
     return Boolean(candidateUrl && itemUrl && candidateUrl === itemUrl);

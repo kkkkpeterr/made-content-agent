@@ -53,7 +53,7 @@ test('기준점이 없는 기간은 0이 아니라 미확인(null)', () => {
     evidence: fixture.evidence,
   });
   assert.equal(delta.value, null);
-  assert.ok(delta.missing.length >= 1);
+  assert.equal(delta.fromMissing, true, '기준일 이전 게시물이 없으면 기준점 없음');
 });
 
 test('확인된 0은 0으로 계산되고 누락은 미확인으로 남는다', () => {
