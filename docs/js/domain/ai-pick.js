@@ -75,6 +75,39 @@ function normalizeStructure(raw) {
   };
 }
 
+function normalizeCtaTemplate(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = toText(raw.id);
+  const copy = toText(raw.copy);
+  if (!id || !copy) return null;
+  return { id, name: toText(raw.name) || id, copy };
+}
+
+/** 댓글 유도 훅 템플릿(자동 DM 키워드형·찬반 투표형 등)을 화면이 쓸 수 있게 정리한다. */
+export function mapCommentHooks(data) {
+  const list = Array.isArray(data?.commentHooks) ? data.commentHooks : [];
+  return list.map((raw) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const id = toText(raw.id);
+    const name = toText(raw.name);
+    if (!id || !name) return null;
+    const copy = raw.copy && typeof raw.copy === 'object' ? raw.copy : {};
+    return {
+      id,
+      name,
+      type: toText(raw.type) || 'keyword',
+      copy: {
+        reelEnding: toText(copy.reelEnding),
+        caption: toText(copy.caption),
+        pinnedComment: toText(copy.pinnedComment),
+      },
+      bestFor: (Array.isArray(raw.bestFor) ? raw.bestFor : []).map(clean).filter(Boolean),
+      why: toText(raw.why),
+      caution: toText(raw.caution),
+    };
+  }).filter(Boolean);
+}
+
 function normalizeEvidence(raw, { confidence } = {}) {
   if (!raw || typeof raw !== 'object') {
     return {
@@ -127,6 +160,7 @@ export function normalizeAiPick(raw, index, { collectedAt, evidenceId } = {}) {
     applyPoint: toText(raw.applyPoint),
     tags: (Array.isArray(raw.tags) ? raw.tags : []).map(clean).filter(Boolean).slice(0, 6),
     evidence,
+    ctaTemplate: normalizeCtaTemplate(raw.ctaTemplate),
     evidenceId: evidenceId || null,
     collectedAt: collectedAt || null,
     expiresAt: toText(raw.expiresAt),
@@ -182,6 +216,14 @@ export function mapAiPicks(data, { now = new Date() } = {}) {
     excludedCount: excluded.length,
     evidenceId,
     notes: data.notes || null,
+    commentHooks: mapCommentHooks(data),
+    autoDmFlow: data.autoDmFlow && typeof data.autoDmFlow === 'object'
+      ? {
+        principle: toText(data.autoDmFlow.principle),
+        steps: (Array.isArray(data.autoDmFlow.steps) ? data.autoDmFlow.steps : []).map(clean).filter(Boolean),
+        fallback: (Array.isArray(data.autoDmFlow.fallback) ? data.autoDmFlow.fallback : []).map(clean).filter(Boolean),
+      }
+      : null,
   };
 
   return { picks, summary, excluded };

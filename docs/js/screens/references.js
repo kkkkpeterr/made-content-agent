@@ -157,6 +157,7 @@ function aiPickCard(pick, ws, ctx) {
 
     pick.why ? h('div', { class: 'ai-note' }, h('b', { text: '왜 먹히나' }), h('span', { text: pick.why })) : null,
     pick.applyPoint ? h('div', { class: 'ai-note ai-note-apply' }, h('b', { text: '적용' }), h('span', { text: pick.applyPoint })) : null,
+    pick.ctaTemplate ? h('div', { class: 'ai-note' }, h('b', { text: '댓글 훅' }), h('span', { text: `${pick.ctaTemplate.name} · “${pick.ctaTemplate.copy}”` })) : null,
 
     (pick.tags || []).length
       ? h('div', { class: 'row', style: { gap: '4px' } }, pick.tags.map((t) => h('span', { class: 'tag', text: t })))
@@ -204,6 +205,9 @@ function openPickDetail(pick, ws, ctx) {
 
     pick.why ? h('div', {}, h('div', { class: 'card-sub', text: '왜 먹히나' }), h('div', { class: 'draft-box', text: pick.why })) : null,
     pick.applyPoint ? h('div', {}, h('div', { class: 'card-sub', text: '메이드빌딩 적용' }), h('div', { class: 'draft-box', text: pick.applyPoint })) : null,
+    pick.ctaTemplate
+      ? h('div', {}, h('div', { class: 'card-sub', text: `댓글 유도 훅 — ${pick.ctaTemplate.name}` }), h('div', { class: 'draft-box', text: pick.ctaTemplate.copy }))
+      : null,
 
     h('div', { class: 'card-sub', text: '근거와 수치' }),
     h('div', { class: 'ai-kv-grid' },
@@ -257,6 +261,23 @@ function openAiCriteria(ctx, ai) {
       h('li', {}, '이번 배치는 좋아요 1,000 이상·댓글 50 이상이 실제 게시물에서 확인된 것만 담았습니다(릴스 5 · 캐러셀 5).'),
       h('li', {}, '조회·저장 수는 인스타그램이 타 계정에 공개하지 않아 대부분 미확인입니다. 좋아요·댓글만 실제 게시물에서 확인한 값입니다.'),
       h('li', {}, '숫자를 지어내지 않습니다. 값이 없으면 0이 아니라 미확인으로 표시합니다.')),
+
+    h('div', { class: 'card-sub', text: '댓글 유도 훅 템플릿 6종' }),
+    h('div', {}, '카드마다 붙은 댓글 훅은 아래 템플릿 중 하나입니다. 문구는 그대로 복사해 릴스 엔딩·캡션·고정 댓글에 쓸 수 있습니다(자동 DM은 인스타 공식 API·공식 파트너 도구만).'),
+    (summary?.commentHooks || []).length
+      ? h('ul', { class: 'ai-rules' }, summary.commentHooks.map((hook) => h('li', {},
+        h('b', { text: hook.name }),
+        hook.copy.reelEnding ? ` — “${hook.copy.reelEnding}”` : '',
+        hook.bestFor.length ? h('span', { class: 'note-line', text: `쓰는 곳: ${hook.bestFor.join(' · ')}` }) : null,
+        hook.caution ? h('span', { class: 'note-line', text: `주의: ${hook.caution}` }) : null)))
+      : null,
+    summary?.autoDmFlow
+      ? h('div', {},
+        h('div', { class: 'card-sub', text: '자동 DM 흐름' }),
+        h('div', { class: 'note-line', text: summary.autoDmFlow.principle || '' }),
+        summary.autoDmFlow.steps.length ? h('ol', { class: 'ai-rules' }, summary.autoDmFlow.steps.map((step) => h('li', {}, step))) : null,
+        summary.autoDmFlow.fallback.length ? h('div', { class: 'note-line', text: `대체: ${summary.autoDmFlow.fallback.join(' / ')}` }) : null)
+      : null,
 
     h('div', { class: 'card-sub', text: '갱신' }),
     h('div', {},

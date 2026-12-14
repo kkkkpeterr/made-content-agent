@@ -25,6 +25,8 @@ test('추천 파일은 좋아요 1,000+·댓글 50+ 릴스 5건 + 캐러셀 5건
   assert.ok(ai.collectedAt);
   assert.match(ai.source, /우동이/);
   assert.equal(ai.sourceUrl, undefined, '비공개 뮤즈 스레드 주소는 공개 저장소에 넣지 않는다');
+  assert.equal(ai.commentHooks.length, 6, '댓글 유도 훅 템플릿 6종');
+  assert.ok(ai.autoDmFlow?.steps?.length >= 5, '자동 DM 흐름 단계');
   for (const pick of ai.picks) {
     assert.ok(AI_PICK_TYPES.includes(pick.type), `${pick.id} type`);
     assert.ok(pick.category, `${pick.id} category`);
@@ -42,7 +44,28 @@ test('추천 파일은 좋아요 1,000+·댓글 50+ 릴스 5건 + 캐러셀 5건
     assert.equal(typeof pick.evidence.comments, 'number', `${pick.id} comments`);
     assert.ok(pick.evidence.comments >= 50, `${pick.id} comments >= 50`);
     assert.equal(pick.evidence.views, undefined, '조회 수는 파일에 넣지 않는다(미확인)');
+    assert.ok(pick.ctaTemplate?.id, `${pick.id} ctaTemplate.id`);
+    assert.ok(pick.ctaTemplate?.copy, `${pick.id} ctaTemplate.copy`);
+    assert.ok(ai.commentHooks.some((h) => h.id === pick.ctaTemplate.id), `${pick.id} 템플릿 id 연결`);
   }
+});
+
+test('댓글 유도 훅 템플릿은 화면용 문구·주의와 함께 넘어온다', () => {
+  const { summary, picks } = load();
+  assert.equal(summary.commentHooks.length, 6);
+  const ids = summary.commentHooks.map((h) => h.id);
+  for (const id of ['keyword-dm', 'debate-ab', 'story-share', 'quiz-price', 'guess-location', 'save-share']) {
+    assert.ok(ids.includes(id), id);
+  }
+  for (const hook of summary.commentHooks) {
+    assert.ok(hook.name && hook.copy.reelEnding && hook.copy.caption && hook.copy.pinnedComment, `${hook.id} copy`);
+    assert.ok(hook.caution, `${hook.id} caution`);
+  }
+  assert.equal(picks.filter((p) => p.ctaTemplate).length, 10);
+  const autoDm = summary.autoDmFlow;
+  assert.ok(autoDm.principle.includes('공식 API'));
+  assert.ok(autoDm.steps.length >= 5);
+  assert.ok(autoDm.fallback.length >= 2);
 });
 
 test('카드로 옮기면 없는 수치는 0이 아니라 null', () => {
