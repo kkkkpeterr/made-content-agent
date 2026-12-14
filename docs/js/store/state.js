@@ -1,0 +1,185 @@
+import { idbGet, idbSet, idbClear } from './indexed-db.js';
+import { applyEdit, nextId, nowIso } from '../domain/merge.js';
+
+const KEY = 'workspace';
+
+const listeners = new Set();
+
+export const store = {
+  state: null,
+  storage: 'memory', // 'indexeddb' | 'memory'
+  seededFrom: null,
+
+  subscribe(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  },
+
+  notify() {
+    for (const fn of listeners) fn(this.state);
+  },
+
+  async init() {
+    const fixture = await fetch('./fixtures/workspace.demo.json', { cache: 'no-store' }).then((r) => r.json());
+    const saved = await idbGet(KEY);
+    if (saved.ok && saved.value && saved.value.workspace) {
+      this.state = saved.value;
+      this.storage = 'indexeddb';
+      this.seededFrom = '저장된 작업공간';
+    } else {
+      this.state = seed(fixture);
+      this.storage = saved.ok ? 'indexeddb' : 'memory';
+      this.seededFrom = '가짜 fixture';
+      await this.persist();
+    }
+    return this.state;
+  },
+
+  async persist() {
+    if (!this.state) return false;
+    const ok = await idbSet(KEY, this.state);
+    this.storage = ok ? 'indexeddb' : 'memory';
+    return ok;
+  },
+
+  async reset() {
+    await idbClear(KEY);
+    const fixture = await fetch('./fixtures/workspace.demo.json', { cache: 'no-store' }).then((r) => r.json());
+    this.state = seed(fixture);
+    await this.persist();
+    this.notify();
+  },
+
+  async replace(nextState) {
+    this.state = nextState;
+    await this.persist();
+    this.notify();
+  },
+
+  get workspace() {
+    return this.state.workspace;
+  },
+
+  collection(name) {
+    return this.state.workspace[name] || [];
+  },
+
+  channel(id) {
+    return this.collection('channels').find((c) => c.id === id) || null;
+  },
+
+  item(id) {
+    return this.collection('contentItems').find((i) => i.id === id) || null;
+  },
+
+  handoff(id) {
+    return this.collection('handoffs').find((t) => t.id === id) || null;
+  },
+
+  /** revision 검증 후 저장. 실패하면 아무것도 바꾸지 않는다. */
+  async edit(collectionName, id, patch, baseRevision) {
+    const list = this.collection(collectionName);
+    const current = list.find((e) => e.id === id);
+    const result = applyEdit(current, patch, baseRevision);
+    if (result.status === 'ok') {
+      const idx = list.indexOf(current);
+      list[idx] = result.entity;
+      await this.persist();
+      this.notify();
+    }
+    return result;
+  },
+
+  async insert(collectionName, entity) {
+    const list = this.collection(collectionName);
+    const withMeta = { revision: 1, updatedAt: nowIso(), ...entity, id: entity.id || nextId(collectionName.slice(0, 4), list) };
+    list.push(withMeta);
+    await this.persist();
+    this.notify();
+    return withMeta;
+  },
+
+  async insertMany(collectionName, entities) {
+    const list = this.collection(collectionName);
+    list.push(...entities);
+    await this.persist();
+    this.notify();
+  },
+
+  async markBatch(batchId) {
+    if (!this.state.workspace.appliedBatchIds.includes(batchId)) {
+      this.state.workspace.appliedBatchIds.push(batchId);
+      await this.persist();
+    }
+  },
+
+  async setSlot(slotKey, value) {
+    this.state.workspace.settings.slots[slotKey] = value;
+    await this.persist();
+    this.notify();
+  },
+
+  async logAction(message) {
+    this.state.workspace.activity.unshift({ at: nowIso(), message });
+    this.state.workspace.activity = this.state.workspace.activity.slice(0, 30);
+    await this.persist();
+  },
+
+  /** 가져오기 계획을 한 번에 적용하고 저장은 마지막에 한 번만 한다. */
+  async applyImport(plan) {
+    const ws = this.state.workspace;
+    const applied = { new: 0, update: 0, conflict: 0, error: 0 };
+    for (const item of plan.items) {
+      const list = ws[item.collection];
+      if (!Array.isArray(list)) { applied.error += 1; continue; }
+      if (item.action === 'new') {
+        const prefix = item.collection === 'metricSnapshots' ? 's' : item.collection === 'contentItems' ? 'item' : 'row';
+        const id = item.entity.id || nextId(prefix, list);
+        list.push({ ...item.entity, id, revision: 1, updatedAt: nowIso() });
+        applied.new += 1;
+      } else if (item.action === 'update') {
+        const current = list.find((e) => e.id === item.existingId);
+        const res = applyEdit(current, item.entity, item.baseRevision);
+        if (res.status === 'ok') {
+          list[list.indexOf(current)] = res.entity;
+          applied.update += 1;
+        } else {
+          applied.conflict += 1;
+        }
+      } else if (item.action === 'conflict') {
+        applied.conflict += 1;
+      } else {
+        applied.error += 1;
+      }
+    }
+    ws.appliedBatchIds.push(plan.batchId);
+    ws.activity.unshift({
+      at: nowIso(),
+      message: `가져오기 ${plan.batchId} 적용: 신규 ${applied.new} · 갱신 ${applied.update} · 충돌 ${applied.conflict} · 실패 ${applied.error}`,
+    });
+    ws.activity = ws.activity.slice(0, 30);
+    await this.persist();
+    this.notify();
+    return applied;
+  },
+};
+
+function seed(fixture) {
+  return {
+    workspace: {
+      ...fixture,
+      appliedBatchIds: [fixture.batchId],
+      settings: {
+        timezone: 'Asia/Seoul',
+        presentationNotes: '발표 모드: 홈·칸반에서 내부 메모와 편집 버튼을 숨깁니다.',
+        slots: {
+          'ig-brand': { label: '브랜드 Instagram', handle: '@madebuilding_official', externalId: null, connected: false },
+          'ig-listing': { label: '매물 Instagram', handle: '@made.sale', externalId: null, connected: false },
+          youtube: { label: 'YouTube', handle: '@메이드빌딩', channelId: null, connected: false },
+        },
+      },
+      activity: [{ at: fixture.exportedAt, message: '가짜 fixture로 데모 작업공간을 만들었습니다.' }],
+    },
+    meta: { createdAt: nowIso(), storage: 'indexeddb' },
+  };
+}

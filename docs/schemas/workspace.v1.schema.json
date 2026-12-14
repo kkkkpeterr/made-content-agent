@@ -1,0 +1,195 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://kkkkpeterr.github.io/made-content-agent/schemas/workspace.v1.schema.json",
+  "title": "콘텐츠 에이전트 작업공간 v1",
+  "type": "object",
+  "required": ["schemaVersion", "workspaceId", "source", "batchId", "exportedAt", "timezone", "isSynthetic", "channels"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "workspaceId": { "type": "string" },
+    "source": { "type": "string" },
+    "batchId": { "type": "string" },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "timezone": { "const": "Asia/Seoul" },
+    "isSynthetic": { "type": "boolean" },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "platform", "role", "label", "externalId", "revision", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "platform": { "enum": ["instagram", "youtube", "tiktok", "blog"] },
+          "role": { "enum": ["brand", "listing", "video"] },
+          "label": { "type": "string" },
+          "handle": { "type": ["string", "null"] },
+          "externalId": { "type": ["string", "null"] },
+          "revision": { "type": "integer", "minimum": 1 },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "platform", "canonicalUrl", "capturedAt", "metrics", "reuseStatus", "revision", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "platform": { "enum": ["instagram", "youtube", "tiktok", "blog"] },
+          "externalId": { "type": ["string", "null"] },
+          "canonicalUrl": { "type": "string" },
+          "accountLabel": { "type": "string" },
+          "capturedAt": { "type": "string", "format": "date-time" },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "views": { "type": ["integer", "null"] },
+              "likes": { "type": ["integer", "null"] },
+              "saves": { "type": ["integer", "null"] }
+            }
+          },
+          "hook": {
+            "type": "object",
+            "properties": { "first3sText": { "type": "string" }, "visual": { "type": "string" } }
+          },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "memo": { "type": "string" },
+          "reuseStatus": { "enum": ["none", "planned", "used"] },
+          "evidenceRef": { "type": ["string", "null"] },
+          "revision": { "type": "integer", "minimum": 1 },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "posts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "channelId", "format", "publishedAt", "revision", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "channelId": { "type": "string" },
+          "externalId": { "type": ["string", "null"] },
+          "format": { "enum": ["reel", "short", "video", "carousel", "brief_pdf"] },
+          "title": { "type": "string" },
+          "publishedAt": { "type": "string", "format": "date-time" },
+          "url": { "type": "string" },
+          "revision": { "type": "integer", "minimum": 1 },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "metricSnapshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "postId", "localDate", "capturedAt", "metricScope", "definitionVersion", "values"],
+        "properties": {
+          "id": { "type": "string" },
+          "postId": { "type": "string" },
+          "localDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "capturedAt": { "type": "string", "format": "date-time" },
+          "metricScope": { "type": "string" },
+          "definitionVersion": { "type": "string" },
+          "values": {
+            "type": "object",
+            "properties": {
+              "views": { "type": ["integer", "null"] },
+              "likes": { "type": ["integer", "null"] },
+              "comments": { "type": ["integer", "null"] },
+              "saves": { "type": ["integer", "null"] },
+              "shares": { "type": ["integer", "null"] }
+            }
+          },
+          "evidenceByMetric": { "type": "object", "additionalProperties": { "type": "string" } },
+          "revision": { "type": "integer", "minimum": 1 },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "contentItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "channelId", "format", "title", "stage", "ownerId", "revision", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "channelId": { "type": "string" },
+          "format": { "enum": ["reel", "short", "video", "carousel", "brief_pdf"] },
+          "title": { "type": "string" },
+          "stage": { "enum": ["idea", "script_shoot", "editing", "scheduled", "published"] },
+          "ownerId": { "type": "string" },
+          "scheduledAt": { "type": ["string", "null"], "format": "date-time" },
+          "publishedAt": { "type": ["string", "null"], "format": "date-time" },
+          "postId": { "type": ["string", "null"] },
+          "referenceIds": { "type": "array", "items": { "type": "string" } },
+          "assetIds": { "type": "array", "items": { "type": "string" } },
+          "taskIds": { "type": "array", "items": { "type": "string" } },
+          "blocker": { "type": ["string", "null"] },
+          "revision": { "type": "integer", "minimum": 1 },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "title", "access", "revision", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["daily_pdf", "weekly_pdf", "carousel_panel", "motion_hook", "video_9_16", "video_long"] },
+          "title": { "type": "string" },
+          "mimeType": { "type": "string" },
+          "width": { "type": "integer" },
+          "height": { "type": "integer" },
+          "durationMs": { "type": "integer" },
+          "access": { "enum": ["placeholder", "team", "private"] },
+          "url": { "type": "string" },
+          "revision": { "type": "integer", "minimum": 1 },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "itemId", "kind", "from", "to", "status", "baseItemRevision", "revision", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "itemId": { "type": "string" },
+          "kind": { "enum": ["research", "copy_draft", "implementation"] },
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "status": { "enum": ["requested", "draft", "awaiting_review", "approved", "rejected", "conflict"] },
+          "inputRefs": { "type": "array", "items": { "type": "string" } },
+          "baseItemRevision": { "type": "integer", "minimum": 1 },
+          "output": { "type": ["object", "null"] },
+          "approval": { "type": ["object", "null"] },
+          "revision": { "type": "integer", "minimum": 1 },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["origin", "status"],
+        "properties": {
+          "origin": { "enum": ["provider", "manual", "import", "synthetic", "unavailable"] },
+          "status": { "enum": ["확인", "추정", "미확인"] },
+          "sourceLabel": { "type": ["string", "null"] },
+          "sourceUrl": { "type": ["string", "null"] },
+          "asOf": { "type": ["string", "null"] },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "appliedBatchIds": { "type": "array", "items": { "type": "string" } },
+    "settings": { "type": "object" },
+    "activity": { "type": "array" }
+  }
+}

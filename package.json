@@ -1,0 +1,10 @@
+{
+  "name": "made-content-agent",
+  "private": true,
+  "type": "module",
+  "description": "메이드빌딩 콘텐츠 에이전트 1단계 데모 (가짜 데이터, 정적 빌드 없음)",
+  "scripts": {
+    "test": "node --test tests/",
+    "serve": "python3 -m http.server 8080 --directory docs"
+  }
+}
