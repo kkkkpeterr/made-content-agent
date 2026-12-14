@@ -244,6 +244,19 @@
   border-radius: var(--radius);
   background: var(--paper);
 }
+/* 드로어 안 표: 폰에서도 숨기지 않고 가로 스크롤 */
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 767px) {
+  .table-scroll table.data { min-width: 0 !important; }
+  .table-scroll th.col-src, .table-scroll td.col-src { display: none; }
+  .table-scroll table.data th, .table-scroll table.data td { padding: 9px 8px; }
+}
 table.data {
   width: 100%;
   border-collapse: collapse;

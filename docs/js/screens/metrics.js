@@ -209,7 +209,7 @@ function openPost(post, ws, ctx) {
     h('td', { class: 'num' }, valueOrUnknown(s.values?.likes)),
     h('td', { class: 'num' }, valueOrUnknown(s.values?.comments)),
     h('td', { class: 'num' }, evidenceOf(ws, s.evidenceByMetric?.saves) === 'UNSUPPORTED' ? h('span', { class: 'cell-unknown' }, '미지원') : valueOrUnknown(s.values?.saves)),
-    h('td', {}, evidenceLabel(ws, s.evidenceByMetric?.views))));
+    h('td', { class: 'col-src' }, evidenceLabel(ws, s.evidenceByMetric?.views))));
 
   openDrawer(post.title,
     h('div', { class: 'row' },
@@ -217,11 +217,12 @@ function openPost(post, ws, ctx) {
       badge(ymdOf(post.publishedAt) || '발행일 미상', 'ghost'),
       post.externalId ? badge(`외부 ID ${post.externalId}`, 'ghost') : null),
     h('div', { class: 'card-sub' }, 'URL: ', post.url || '—'),
-    h('table', { class: 'data', style: { minWidth: '0' } },
-      h('thead', {}, h('tr', {},
-        h('th', {}, '기준일'), h('th', { class: 'num' }, '조회'), h('th', { class: 'num' }, '좋아요'),
-        h('th', { class: 'num' }, '댓글'), h('th', { class: 'num' }, '저장'), h('th', {}, '출처'))),
-      h('tbody', {}, rows)),
+    h('div', { class: 'table-scroll' },
+      h('table', { class: 'data', style: { minWidth: '430px' } },
+        h('thead', {}, h('tr', {},
+          h('th', {}, '기준일'), h('th', { class: 'num' }, '조회'), h('th', { class: 'num' }, '좋아요'),
+          h('th', { class: 'num' }, '댓글'), h('th', { class: 'num' }, '저장'), h('th', { class: 'col-src' }, '출처'))),
+        h('tbody', {}, rows))),
     h('div', { class: 'note-line' },
       '누적값 스냅샷 · 같은 지표의 두 기준일 차이만 변화량으로 셈 · 저장수는 인스타 미확인, 유튜브 미지원'),
     h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { go('#/pipeline'); } }, '연결된 기획 보기'));
