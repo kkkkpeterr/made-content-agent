@@ -1,0 +1,9 @@
+# 내보내기·비밀값 (절대 커밋 금지)
+.env
+.env.*
+*.secret
+secrets/
+real-exports/
+exports/real-*
+node_modules/
+.DS_Store
