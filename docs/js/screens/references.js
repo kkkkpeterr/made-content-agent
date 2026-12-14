@@ -224,7 +224,7 @@ function openPickDetail(pick, ws, ctx) {
     h('div', { class: 'row' },
       h('button', { class: 'btn btn-primary', type: 'button', onclick: () => linkPickToPlan(pick, ctx) }, '이 포맷으로 기획하기'),
       ev.url && !saved
-        ? h('button', { class: 'btn btn-gold', type: 'button', onclick: () => savePickAsReference(pick, ctx) }, '레퍼런스로 저장')
+        ? h('button', { class: 'btn', type: 'button', onclick: () => savePickAsReference(pick, ctx) }, '레퍼런스로 저장')
         : null,
       h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => closeDrawer() }, '닫기')));
 }
