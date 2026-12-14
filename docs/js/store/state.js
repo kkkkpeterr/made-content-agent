@@ -46,6 +46,7 @@ export const store = {
     await idbClear(KEY);
     const fixture = await fetch('./fixtures/workspace.demo.json', { cache: 'no-store' }).then((r) => r.json());
     this.state = seed(fixture);
+    this.seededFrom = '가짜 fixture';
     await this.persist();
     this.notify();
   },
