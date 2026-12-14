@@ -208,10 +208,16 @@ export function findSavedReference(pick, references) {
   return (references || []).find((ref) => normalizeUrl(ref.canonicalUrl) === url) || null;
 }
 
-/** 구조 3단계를 값이 있는 것만 돌려준다. */
+/** 구조 3단계를 값이 있는 것만 돌려준다. 단계 힌트와 같은 말머리(예: '0~3초')는 한 번만 보이게 한다. */
 export function aiStructureSteps(pick) {
   return AI_STRUCTURE_STEPS
-    .map((step) => ({ ...step, text: pick?.structure?.[step.key] || null }))
+    .map((step) => {
+      const raw = pick?.structure?.[step.key] || null;
+      // 시간 표기 힌트('0~3초')만 말머리에서 한 번 덜어 낸다. '마지막' 같은 단어는 문장 일부일 수 있어 건드리지 않는다.
+      const dedupe = step.hint && step.hint.includes('초') && raw && raw.startsWith(step.hint);
+      const text = dedupe ? raw.slice(step.hint.length).trim() : raw;
+      return { ...step, text };
+    })
     .filter((step) => step.text);
 }
 

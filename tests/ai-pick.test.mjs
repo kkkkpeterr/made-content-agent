@@ -87,6 +87,19 @@ test('3단계 중 없는 단계는 지어내지 않는다', () => {
   assert.equal(aiStructureSteps({}).length, 0);
 });
 
+test('단계 힌트와 같은 말머리는 본문에서 한 번만 보인다', () => {
+  const steps = aiStructureSteps({ structure: { hook: '0~3초 외관과 숫자', body: '3~9초 강점', cta: '마지막에 댓글' } });
+  assert.equal(steps.find((s) => s.key === 'hook').text, '외관과 숫자');
+  assert.equal(steps.find((s) => s.key === 'body').text, '3~9초 강점');
+  const { picks } = load();
+  for (const pick of picks) {
+    for (const step of aiStructureSteps(pick)) {
+      if (!step.hint.includes('초')) continue;
+      assert.ok(!step.text.startsWith(`${step.hint} `), `${pick.id} ${step.key} 중복 힌트`);
+    }
+  }
+});
+
 test('이미 저장한 레퍼런스는 같은 URL로 찾는다', () => {
   const pick = load().picks.find((p) => p.evidence.url);
   const refs = [{
