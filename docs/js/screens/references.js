@@ -76,7 +76,7 @@ function renderAiSection(ctx, ws, ai) {
         h('span', { class: 'ai-bar-kicker', text: '✦ 우동이 큐레이션' }),
         summary
           ? h('span', { class: 'ai-bar-meta' },
-            `${summary.total}건 · 릴스 ${summary.reels} · 캐러셀 ${summary.carousels} · ${dateTimeLabel(summary.collectedAt)} 수집`)
+            `${summary.total}건 · 릴스 ${summary.reels} · 캐러셀 ${summary.carousels} · 좋아요 1,000+·댓글 50+ 확인 · ${dateTimeLabel(summary.collectedAt)} 수집`)
           : h('span', { class: 'ai-bar-meta', text: '추천 파일을 읽는 중입니다' })),
       h('div', { class: 'ai-bar-actions' },
         h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
@@ -254,8 +254,8 @@ function openAiCriteria(ctx, ai) {
 
     h('div', { class: 'card-sub', text: '수치를 읽는 법' }),
     h('ul', { class: 'ai-rules' },
+      h('li', {}, '이번 배치는 좋아요 1,000 이상·댓글 50 이상이 실제 게시물에서 확인된 것만 담았습니다(릴스 5 · 캐러셀 5).'),
       h('li', {}, '조회·저장 수는 인스타그램이 타 계정에 공개하지 않아 대부분 미확인입니다. 좋아요·댓글만 실제 게시물에서 확인한 값입니다.'),
-      h('li', {}, '신뢰도가 추정인 카드는 실제 게시물 수치가 아니라 형식 제안입니다.'),
       h('li', {}, '숫자를 지어내지 않습니다. 값이 없으면 0이 아니라 미확인으로 표시합니다.')),
 
     h('div', { class: 'card-sub', text: '갱신' }),

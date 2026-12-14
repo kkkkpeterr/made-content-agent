@@ -17,10 +17,11 @@ const fixture = JSON.parse(readFileSync(join(here, '../docs/fixtures/workspace.d
 const NOW = '2026-12-20T00:00:00+09:00';
 const load = (now = NOW) => mapAiPicks(ai, { now });
 
-test('추천 파일은 릴스 4건 + 캐러셀 3건과 출처 메타를 갖는다', () => {
-  assert.equal(ai.picks.length, 7);
-  assert.equal(ai.picks.filter((p) => p.type === 'reel').length, 4);
-  assert.equal(ai.picks.filter((p) => p.type === 'carousel').length, 3);
+test('추천 파일은 좋아요 1,000+·댓글 50+ 릴스 5건 + 캐러셀 5건과 출처 메타를 갖는다', () => {
+  assert.equal(ai.picks.length, 10);
+  assert.equal(ai.picks.filter((p) => p.type === 'reel').length, 5);
+  assert.equal(ai.picks.filter((p) => p.type === 'carousel').length, 5);
+  assert.equal(ai.batchId, 'aipick_20261214_2100');
   assert.ok(ai.collectedAt);
   assert.match(ai.source, /우동이/);
   assert.equal(ai.sourceUrl, undefined, '비공개 뮤즈 스레드 주소는 공개 저장소에 넣지 않는다');
@@ -32,36 +33,45 @@ test('추천 파일은 릴스 4건 + 캐러셀 3건과 출처 메타를 갖는�
     for (const key of ['hook', 'body', 'cta']) assert.ok(pick.structure?.[key], `${pick.id} structure.${key}`);
     assert.ok(pick.why && pick.applyPoint, `${pick.id} why/applyPoint`);
     assert.ok(Array.isArray(pick.tags) && pick.tags.length >= 3, `${pick.id} tags`);
-    if (pick.evidence && pick.evidence.url) {
-      assert.ok(pick.evidence.account, `${pick.id} evidence.account`);
-      assert.equal(typeof pick.evidence.likes, 'number', `${pick.id} likes`);
-      assert.equal(pick.evidence.views, undefined, '조회 수는 파일에 넣지 않는다(미확인)');
-    }
+    assert.ok(pick.evidence && pick.evidence.url, `${pick.id} evidence.url`);
+    assert.ok(pick.evidence.account, `${pick.id} evidence.account`);
+    assert.equal(pick.evidence.confidence, '확인', `${pick.id} confidence`);
+    assert.ok(pick.evidence.asOf, `${pick.id} asOf`);
+    assert.equal(typeof pick.evidence.likes, 'number', `${pick.id} likes`);
+    assert.ok(pick.evidence.likes >= 1000, `${pick.id} likes >= 1000`);
+    assert.equal(typeof pick.evidence.comments, 'number', `${pick.id} comments`);
+    assert.ok(pick.evidence.comments >= 50, `${pick.id} comments >= 50`);
+    assert.equal(pick.evidence.views, undefined, '조회 수는 파일에 넣지 않는다(미확인)');
   }
 });
 
 test('카드로 옮기면 없는 수치는 0이 아니라 null', () => {
   const { picks, summary } = load();
-  assert.equal(picks.length, 7);
-  assert.equal(summary.reels, 4);
-  assert.equal(summary.carousels, 3);
+  assert.equal(picks.length, 10);
+  assert.equal(summary.reels, 5);
+  assert.equal(summary.carousels, 5);
   assert.equal(summary.excludedCount, 0);
 
   const verified = picks.find((p) => p.evidence.likes != null);
   assert.ok(verified, '확인된 좋아요가 있는 카드가 있어야 한다');
   assert.equal(typeof verified.evidence.likes, 'number');
-  const noEvidence = picks.find((p) => !p.evidence.url);
-  assert.ok(noEvidence, '게시물 근거가 없는 형식 카드가 있어야 한다');
+
+  const bare = mapAiPicks({
+    collectedAt: ai.collectedAt,
+    picks: [{ type: 'reel', formatName: '형식만 있는 카드', hook: '훅만 있음', structure: { hook: '훅만 있음' } }],
+  }, { now: NOW });
+  assert.equal(bare.picks.length, 1);
+  const noEvidence = bare.picks[0];
   assert.equal(noEvidence.evidence.views, null);
   assert.equal(noEvidence.evidence.saves, null);
   assert.equal(noEvidence.evidence.likes, null);
-  assert.equal(noEvidence.evidence.confidence, '추정');
+  assert.equal(noEvidence.evidence.confidence, '미확인');
 });
 
 test('타입·카테고리·검색어로 거른다', () => {
   const { picks } = load();
-  assert.equal(filterAiPicks(picks, { type: 'reel' }).length, 4);
-  assert.equal(filterAiPicks(picks, { type: 'carousel' }).length, 3);
+  assert.equal(filterAiPicks(picks, { type: 'reel' }).length, 5);
+  assert.equal(filterAiPicks(picks, { type: 'carousel' }).length, 5);
   assert.ok(filterAiPicks(picks, { type: 'carousel' }).every((p) => p.type === 'carousel'));
   const category = picks[0].category;
   assert.ok(filterAiPicks(picks, { category }).every((p) => p.category === category));
@@ -132,7 +142,10 @@ test('레퍼런스로 저장은 실제 게시물 URL이 있을 때만 만든다'
   assert.equal(ref.canonicalUrl, normalizeUrl(withUrl.evidence.url));
   assert.equal(ref.metrics.views, null);
   assert.equal(ref.metrics.likes, withUrl.evidence.likes);
-  const withoutUrl = picks.find((p) => !p.evidence.url);
+  const withoutUrl = mapAiPicks({
+    collectedAt: ai.collectedAt,
+    picks: [{ type: 'carousel', formatName: '근거 없는 형식', hook: '훅', structure: { hook: '훅' } }],
+  }, { now: NOW }).picks[0];
   assert.equal(aiPickToReference(withoutUrl), null);
 });
 
