@@ -15,14 +15,11 @@ let jsonPreview = null;
 export function renderSettings(root, ctx) {
   const ws = ctx.store.workspace;
   const slots = ws.settings?.slots || {};
-  if (imp && !(ws.appliedBatchIds || []).includes(imp.plan.batchId)) imp = null;
 
   mount(root,
     h('div', { class: 'screen' },
       h('div', { class: 'screen-head' },
-        h('div', { style: { flex: '1 1 240px' } },
-          h('div', { class: 'eyebrow', text: 'SETTINGS · IMPORT' }),
-          h('h1', { text: '설정 · 가져오기' })),
+        h('h1', { text: '설정 · 가져오기' }),
         h('div', { class: 'head-actions' },
           badge(ctx.store.storage === 'indexeddb' ? 'IndexedDB 저장' : '메모리 저장(휘발)', ctx.store.storage === 'indexeddb' ? 'ok' : 'warn'))),
 
@@ -33,8 +30,8 @@ export function renderSettings(root, ctx) {
             h('div', { class: 'card-head' },
               h('h2', { text: '계정 슬롯' }),
               badge('전부 미연결', 'warn')),
-            h('div', { class: 'card-sub', style: { marginBottom: '8px' } },
-              '1단계는 어떤 계정도 연결하지 않습니다. 라벨과 채널 ID만 적어 두고 외부 호출은 하지 않습니다.'),
+            h('div', { class: 'card-sub', style: { marginBottom: '6px' } },
+              '1단계는 계정을 연결하지 않습니다. 라벨·채널 ID만 적고 외부 호출은 하지 않습니다.'),
             slotRow('ig-brand', slots['ig-brand'] || {}, 'instagram 계정', ctx),
             slotRow('ig-listing', slots['ig-listing'] || {}, '매물 계정', ctx),
             slotRow('youtube', slots.youtube || {}, 'YouTube 채널 ID (선택)', ctx, true)),
@@ -44,7 +41,7 @@ export function renderSettings(root, ctx) {
               h('h2', { text: '가져오기' }),
               imp ? badge(imp.duplicate ? '이미 적용된 batchId' : `${imp.kind.toUpperCase()} · 행 ${imp.items.length}개`, imp.duplicate ? 'danger' : 'gold') : null),
             h('div', { class: 'card-sub', style: { marginBottom: '10px' } },
-              '우동이 export(JSON/CSV)를 미리보기 → 열 매핑 → 건수 확인 → 적용 순서로 넣습니다. 같은 batchId는 다시 적용하지 않습니다.'),
+              'JSON/CSV를 미리보기 → 열 매핑 → 건수 확인 → 적용 순서로 넣습니다. 같은 batchId는 다시 적용하지 않습니다.'),
             dropzone(ctx),
             imp ? importPreview(imp, ctx) : null),
 
@@ -85,7 +82,8 @@ export function renderSettings(root, ctx) {
             kv('적용된 batch', `${(ws.appliedBatchIds || []).length}건`),
             kv('작업공간', `${ws.workspaceId} · schema ${ws.schemaVersion}`),
             kv('시간대', ws.timezone),
-            kv('가짜 데이터', ws.isSynthetic ? '예 (isSynthetic: true)' : '아니오'),
+            kv('가짜 데이터', ws.isSynthetic ? '예 · 가짜 샘플' : '아니오'),
+            kv('외부 요청', 'fixture 1건 · 외부 호출 0건'),
             h('div', { class: 'row', style: { marginTop: '10px' } },
               h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
                 await ctx.store.reset();
@@ -104,14 +102,11 @@ export function renderSettings(root, ctx) {
 
           h('section', { class: 'card', style: { background: '#fffdf8' } },
             h('div', { class: 'card-head' }, h('h2', { text: '보안 메모' })),
-            h('ul', { style: { display: 'grid', gap: '7px', fontSize: '12.5px', color: 'var(--muted)' } },
-              h('li', {}, '이 사이트는 GitHub Pages 공개 주소입니다. API 키·토큰·실매물 개인정보·실 export는 절대 올리지 않습니다.'),
-              h('li', {}, '비밀값이 필요한 연동은 서버(Apps Script·인증 프록시)에서만 호출하고 화면에는 결과만 보냅니다.'),
-              h('li', {}, '.gitignore가 .env·secrets·real-exports를 막습니다. Actions 시크릿도 번들에 주입하면 공개됩니다.'),
-              h('li', {}, '가져온 텍스트는 textContent로만 렌더합니다(HTML 실행 없음).')),
-            h('div', { class: 'callout info', style: { marginTop: '10px' } },
-              h('span', { class: 'co-body' },
-                '이 데모의 네트워크 요청은 이 사이트의 fixtures/workspace.demo.json 하나뿐입니다. 발행·예약 실행 0건.')))
+            h('ul', { style: { display: 'grid', gap: '6px', fontSize: '12.5px', color: 'var(--muted)' } },
+              h('li', {}, 'GitHub Pages 공개 주소입니다. API 키·토큰·실매물 개인정보·실 export는 올리지 않습니다.'),
+              h('li', {}, '비밀값이 필요한 연동은 서버(Apps Script·인증 프록시)에서만 호출합니다.'),
+              h('li', {}, '.gitignore가 .env·secrets·real-exports를 막습니다.'),
+              h('li', {}, '가져온 텍스트는 textContent로만 렌더합니다(HTML 실행 없음).')))
         ))));
 }
 
