@@ -15,6 +15,7 @@ let jsonPreview = null;
 export function renderSettings(root, ctx) {
   const ws = ctx.store.workspace;
   const slots = ws.settings?.slots || {};
+  if (imp && !(ws.appliedBatchIds || []).includes(imp.plan.batchId)) imp = null;
 
   mount(root,
     h('div', { class: 'screen' },

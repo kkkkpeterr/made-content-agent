@@ -93,6 +93,7 @@ async function boot() {
         h('div', { class: 'card-sub', style: { marginTop: '6px' } }, String(err && err.message ? err.message : err))));
     return;
   }
+  store.subscribe(() => render());
   onRouteChange(render);
 }
 
