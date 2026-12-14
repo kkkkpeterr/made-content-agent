@@ -2,6 +2,7 @@
  * JSON/CSV 가져오기: 같은 엔벌로프로 정규화 → 검사 → 계획(신규/갱신/충돌/실패) → 적용.
  * 같은 batchId는 두 번 적용하지 않는다. 행 누락은 삭제가 아니다.
  */
+import { findDuplicate } from './normalize.js';
 
 export const REFERENCE_FIELDS = [
   { field: 'referenceId', aliases: ['referenceid', 'refid', 'id', '레퍼런스id'] },
@@ -159,8 +160,7 @@ export function planCsvImport({ workspace, headers, rows, mapping, kind, batchId
         continue;
       }
 
-      const known = references.find((r) => (ref.externalId && r.externalId === ref.externalId && r.platform === ref.platform)
-        || (!ref.externalId && r.canonicalUrl && r.canonicalUrl.includes(url.replace(/^https:\/\//, ''))));
+      const known = findDuplicate(references, { platform: ref.platform, externalId: ref.externalId, canonicalUrl: ref.canonicalUrl });
       if (known) items.push({ collection: 'references', row: row.__row, action: 'update', existingId: known.id, baseRevision: known.revision, entity: ref, raw: row });
       else items.push({ collection: 'references', row: row.__row, action: 'new', entity: ref, raw: row });
       continue;

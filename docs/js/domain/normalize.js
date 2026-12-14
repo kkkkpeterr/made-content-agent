@@ -30,31 +30,45 @@ export function normalizeHandle(raw) {
   return String(raw).trim().replace(/^https?:\/\/(www\.)?(instagram\.com|youtube\.com)\//i, '').replace(/^@/, '').toLowerCase();
 }
 
-/** platform + externalId 우선, 없으면 정규화 URL */
-export function referenceKey(ref) {
-  if (ref.externalId) return `${ref.platform}:ext:${String(ref.externalId).trim()}`;
+export function referenceKeys(ref) {
+  const keys = [];
+  if (ref.externalId) keys.push(`${ref.platform}:ext:${String(ref.externalId).trim()}`);
   const url = normalizeUrl(ref.canonicalUrl || ref.url);
-  return url ? `${ref.platform || 'unknown'}:url:${url}` : null;
+  if (url) keys.push(`${ref.platform || 'unknown'}:url:${url}`);
+  return keys;
+}
+
+/** platform + externalId 우선, 없으면 정규화 URL (둘 중 하나라도 같으면 같은 레퍼런스) */
+export function referenceKey(ref) {
+  return referenceKeys(ref)[0] || null;
 }
 
 export function findDuplicate(list, candidate) {
-  const key = referenceKey(candidate);
-  if (!key) return null;
-  return list.find((item) => referenceKey(item) === key) || null;
+  const candidateUrl = normalizeUrl(candidate.canonicalUrl || candidate.url);
+  return list.find((item) => {
+    if (candidate.externalId && item.externalId
+      && candidate.platform === item.platform
+      && String(candidate.externalId).trim() === String(item.externalId).trim()) return true;
+    const itemUrl = normalizeUrl(item.canonicalUrl || item.url);
+    return Boolean(candidateUrl && itemUrl && candidateUrl === itemUrl);
+  }) || null;
 }
 
 export function dedupeReferences(list) {
-  const seen = new Map();
+  const seen = new Set();
+  const unique = [];
   const duplicates = [];
   for (const ref of list) {
-    const key = referenceKey(ref);
-    if (key && seen.has(key)) {
-      duplicates.push({ kept: seen.get(key), dropped: ref });
+    const keys = referenceKeys(ref);
+    const hit = keys.find((k) => seen.has(k));
+    if (hit) {
+      duplicates.push({ kept: list.find((r) => referenceKeys(r).includes(hit)), dropped: ref });
       continue;
     }
-    if (key) seen.set(key, ref);
+    keys.forEach((k) => seen.add(k));
+    unique.push(ref);
   }
-  return { unique: [...seen.values()], duplicates };
+  return { unique, duplicates };
 }
 
 export function mergeReference(target, incoming) {

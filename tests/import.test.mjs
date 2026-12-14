@@ -77,3 +77,19 @@ test('외부 ID가 있으면 그것을 먼저 본다', () => {
   );
   assert.equal(dup.id, 'ref_02');
 });
+
+test('기존 카드에 externalId가 있어도 정규화 URL이 같으면 중복으로 잡는다', () => {
+  const dup = findDuplicate(
+    [{ id: 'ref_03', platform: 'instagram', externalId: 'ext_1', canonicalUrl: 'https://example.invalid/reel/ref-01' }],
+    { platform: 'instagram', externalId: null, canonicalUrl: 'https://example.invalid/reel/ref-01?utm_source=test&igshid=abc' },
+  );
+  assert.equal(dup.id, 'ref_03');
+});
+
+test('플랫폼이 다르면 같은 URL이라도 중복이 아니다', () => {
+  const dup = findDuplicate(
+    [{ id: 'ref_04', platform: 'youtube', externalId: null, canonicalUrl: 'https://example.invalid/reel/ref-01' }],
+    { platform: 'instagram', externalId: null, canonicalUrl: 'https://example.invalid/reel/ref-01' },
+  );
+  assert.equal(dup, null);
+});
