@@ -35,7 +35,7 @@ export const store = {
   async init() {
     const saved = await idbGet(KEY);
     if (saved.ok && saved.value && saved.value.workspace) {
-      // 예전에 이 브라우저에 저장된 작업공간. 가짜 샘플 잔여 기록만 골라 지운다.
+      // 예전에 이 브라우저에 저장된 작업공간. 이전 버전이 넣어 둔 표시용 레코드만 골라 지운다.
       const result = removeLegacyDemoData(saved.value.workspace);
       this.cleanup = { changed: result.changed, removed: result.removed };
       this.state = result.changed ? { ...saved.value, workspace: result.workspace } : saved.value;

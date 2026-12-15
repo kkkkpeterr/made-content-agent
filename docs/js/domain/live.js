@@ -241,7 +241,7 @@ export function mapLiveWorkspace(workspace, live, { appliedAt = new Date().toISO
       source: 'live+manual',
       dataSourceByChannel: {
         [LIVE_YT_CHANNEL_ID]: 'live',
-        // 인스타 2채널은 아직 연동 전이다. '연동 전'과 '가짜 값'을 섞지 않는다.
+        // 인스타 2채널은 아직 연동 전이다. '연동 전'과 '표시용 값'을 섞지 않는다.
         ...Object.fromEntries(channels.filter((c) => c.id !== LIVE_YT_CHANNEL_ID).map((c) => [c.id, 'unlinked'])),
       },
       channels,
