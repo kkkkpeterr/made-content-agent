@@ -1,18 +1,26 @@
 # made-content-agent
 
 메이드빌딩(주거·상업용 부동산) 인스타그램·유튜브 콘텐츠 에이전트.
-**2단계 1차 — 유튜브 `@메이드빌딩`(`UCBrdNss5PCepvYU1o9ubysw`) 실측 연동 완료.** 인스타 2채널은 아직 데모입니다.
+**유튜브 `@메이드빌딩`(`UCBrdNss5PCepvYU1o9ubysw`) 실측 연동 완료.** 인스타 2채널(`@madebuilding_official`·`@made.sale`)은 아직 연동 전입니다.
 
 - 앱 주소: <https://kkkkpeterr.github.io/made-content-agent/>
 - 설계서: [`docs/content-agent-plan-v1.md`](docs/content-agent-plan-v1.md)
 
 ## 지금 무엇이 진짜인가
 
+앱은 **실제로 수집했거나 사용자가 직접 넣은 것만** 보여 줍니다. 빈 곳은 `—`/`미연동`/`미확인`으로 두고 수치를 지어내지 않습니다.
+
 | 채널 | 데이터 | 표시 |
 |---|---|---|
-| `@메이드빌딩` (YouTube) | **실측** — 유튜브 공개 페이지 자동 수집(RSS·채널 정보·동영상 탭·쇼츠 응답), 최신 영상 20편 + 7/28일 비교용 일별 스냅샷 누적 | 채널 칩 `YT·실측`, 헤더 `유튜브 실측` |
-| `@madebuilding_official` (IG) | 데모(가짜 샘플) | 채널 칩 `IG·데모` |
-| `@made.sale` (IG) | 데모(가짜 샘플) | 채널 칩 `IG·데모` |
+| `@메이드빌딩` (YouTube) | **실측** — 유튜브 공개 페이지 자동 수집(RSS·채널 정보·동영상 탭·쇼츠 응답), 최신 영상 20편 + 7/28일 비교용 일별 스냅샷 누적 | 채널 칩 `YT·실측`, 헤더 `유튜브 실측 · 인스타 연동 전` |
+| `@madebuilding_official` (IG) | **연동 전** — 수집하지 않음 | 채널 칩 `IG·미연동`, 수치 `—` |
+| `@made.sale` (IG) | **연동 전** — 수집하지 않음 | 채널 칩 `IG·미연동`, 수치 `—` |
+
+### 첫 실행 상태(빈 스켈레톤)
+
+- 채널 3개 + 출처 표기만 있고, **게시물·지표·레퍼런스·기획 카드는 0건**에서 시작합니다.
+- 화면을 열 때 `docs/data/` 의 파일 3개(유튜브 실측 · 우동이 저장 보관함 · AI 추천)만 읽어 채웁니다.
+- 예전 버전(가짜 fixture 시절)에 앱을 열었던 브라우저는 **새로고침 한 번으로** 그때 들어간 표시용 레코드만 자동 정리됩니다(`docs/js/domain/migrate.js`). 사용자가 직접 만든 카드·레퍼런스·가져오기 기록은 남습니다.
 
 ### 유튜브 실측 수집 (`scripts/fetch-youtube.mjs`)
 
@@ -55,14 +63,15 @@ node scripts/fetch-youtube.mjs --dry-run -v    # 파일 없이 결과만 확인
 - 필터: 릴스 / 캐러셀 (해시에 남아 뒤로가기 유지) · 카테고리 · [이 포맷으로 기획하기](기획 카드 생성) · [레퍼런스로 저장](실제 게시물 URL이 있을 때)
 - 수치 원칙: 조회·저장 수는 인스타가 타 계정에 비공개라 `미확인(null)`. 좋아요·댓글만 실제 게시물에서 확인한 값이고, 근거가 없는 형식 카드는 `추정`으로 표시합니다.
 - 댓글 유도 훅: 카드마다 `댓글 훅`(자동 DM 키워드형·찬반 투표형·경험 공유형·퀴즈 정답형·위치 맞히기형·저장 공유형 중 1개)이 붙고, `추천 기준` 서랍에 6종 템플릿 문구(릴스 엔딩·캡션·고정 댓글)와 자동 DM 흐름·주의가 있습니다. 자동 DM은 인스타 공식 API·공식 파트너 도구만 사용합니다.
+- 저장한 레퍼런스: 우동이 저장 보관함 24건(`docs/data/udong-references.json`)이 배지 `우동이 저장`으로 들어오고, 메모·태그·재활용 상태는 사용자가 고친 값이 유지됩니다.
 - 갱신: 우동이가 새 큐레이션을 주면 `docs/data/ai-picks.json`만 교체하고 AI 추천 탭의 [새로 고침]을 누르면 됩니다(인스타 요청 제한 때문에 주 1회 권장).
 
 ## 이 레포에 있는 것
 
-정적 웹앱 한 벌(HTML/CSS/바닐라 JS, ES Modules, 빌드 없음), 가짜 데모 데이터(`docs/fixtures/workspace.demo.json`), **유튜브 실측 스냅샷**(`docs/data/youtube-live.json`), 수집 스크립트.
+정적 웹앱 한 벌(HTML/CSS/바닐라 JS, ES Modules, 빌드 없음) + `docs/data/` 의 실측·큐레이션 파일 3개 + 유튜브 수집 스크립트.
 
 - 화면 5개: 홈·성과 / 레퍼런스 / 캘린더·제작 / AI 협업 / 설정·가져오기
-- 디자인: 에디토리얼 실무 툴 톤(각진 모서리·1px 괘선·그림자 없음). 실데이터/데모 구분은 채널 칩 태그(`실측`/`데모`)와 홈 상단 실측 카드에서.
+- 디자인: 에디토리얼 실무 툴 톤(각진 모서리·1px 괘선·그림자 없음). 채널 칩 태그(`실측`/`미연동`)와 홈 상단 실측 카드로 데이터 성격을 구분합니다.
 - 반응형: 폰 하단 탭 + 목록 카드, 아이패드 2열, PC 좌측 탐색
 - 라우팅: 해시(`#/metrics`, `#/references`, `#/pipeline`, `#/collab`, `#/settings`) — GitHub Pages 새로고침 404 없음
 - 저장: IndexedDB(없으면 메모리) + JSON 전체 백업/복원, 가져오기(JSON/CSV) 미리보기·열 매핑·적용
@@ -73,7 +82,7 @@ node scripts/fetch-youtube.mjs --dry-run -v    # 파일 없이 결과만 확인
 
 - 실제 API 키·토큰·OAuth 자격증명·실매물 개인정보·내부 시트는 **레포에 없습니다.** `.gitignore`가 `.env`, 실제 export, 계정 설정 파일을 막습니다.
 - 수집 대상은 **자사 공개 채널**뿐이고, 가져오는 값은 누구나 열람 가능한 공개 수치(조회·좋아요·구독자 표시값·재생시간)입니다.
-- 2단계 이후 인스타 실데이터는 GitHub Pages에 올리지 않습니다(설계서 ⑤ 참고: 인증 프록시 또는 Apps Script 서버 측 호출).
+- 인스타 실데이터는 GitHub Pages에 올리지 않습니다(설계서 ⑤ 참고: 인증 프록시 또는 Apps Script 서버 측 호출).
 
 ## 로컬 실행
 
@@ -85,26 +94,27 @@ python3 -m http.server 8080
 # http://localhost:8080/#/metrics
 ```
 
-## 1단계 합격 기준 (검수 항목)
+## 합격 기준 (검수 항목)
 
-| # | 기준 | 데모에서 확인하는 곳 |
+| # | 기준 | 확인하는 곳 |
 |---|---|---|
-| 1 | 같은 batch 재적용 0건 | `#/settings` → 가져오기 → 같은 파일(또는 같은 `batchId`) 다시 적용 시 "이미 적용된 batchId"로 건너뜀 |
-| 2 | 오래된 revision 충돌 감지 | `#/collab`, `#/references`, `#/pipeline` 편집 시 `baseRevision` 불일치 → 갱신 거부 + diff, 3택(내 값 유지 / 가져온 값 / 새 복사본) |
-| 3 | 0과 null 구분 | 레퍼런스 지표·게시물 표: 확인된 0은 `0`, 누락은 `미확인`(저장수 등은 `미지원`) |
-| 4 | 가짜 fixture에서 IG 7일 +450 (데모 탭) | `#/metrics` 채널별 7일/28일 탭 — 인스타 두 채널에서 그대로 확인 |
-| 5 | 비연결 상태에서 쓰기·발행 실행 0건 | 설정의 인스타 슬롯 `미연결`, 예약/발행은 내부 일정·확인된 링크 기록만 |
+| 1 | 첫 실행이 빈 상태(기획·제작·캘린더 0건)이고, 화면 어디에도 표시용(가짜) 수치가 없다 | `#/metrics` 인스타 두 채널 `—`·`연동 전`, `#/pipeline` 달력에 카드 0개 |
+| 2 | 예전 버전으로 열었던 브라우저가 새로고침 한 번에 정리된다 | `#/settings` 저장소 상태에 정리 요약, `적용 이력`에 정리 기록 |
+| 3 | 같은 batch 재적용 0건 | `#/settings` → 가져오기 → 같은 파일(또는 같은 `batchId`) 다시 적용 시 "이미 적용된 batchId"로 건너뜀 |
+| 4 | 오래된 revision 충돌 감지 | `#/collab`, `#/references`, `#/pipeline` 편집 시 `baseRevision` 불일치 → 갱신 거부 + diff, 3택(내 값 유지 / 가져온 값 / 새 복사본) |
+| 5 | 0과 null 구분 | 레퍼런스 지표·게시물 표: 확인된 0은 `0`, 누락은 `미확인`(저장수 등은 `미지원`) |
+| 6 | 비연결 상태에서 쓰기·발행 실행 0건 | 설정의 인스타 슬롯 `미연결`, 예약/발행은 내부 일정·확인된 링크 기록만 |
 
 ## 2단계 1차 합격 기준 (유튜브 실측)
 
 | # | 기준 | 확인 |
 |---|---|---|
 | 1 | `@메이드빌딩` 탭에 실제 영상 제목·조회·좋아요·길이(쇼츠/롱폼)·게시일 | `#/metrics` → `@메이드빌딩` (실제 채널 최신 20편) |
-| 2 | 채널 구독자/영상 수/총 조회 표시 | 실측 카드(구독자 5.05천명 · 동영상 664개 · 총 조회 619,313회) |
+| 2 | 채널 구독자/영상 수/총 조회 표시 | 실측 카드(구독자 5.05천명 · 동영상 664개 · 총 조회 619,359회) |
 | 3 | 7/28일 변화량 설계 | `docs/data/youtube-live.json`의 `history`·`deltas`, 첫 수집일은 `비교 전` 표시 |
 | 4 | 매일 자동 수집 | `.github/sync-youtube.workflow.yml`(07:00 KST + 수동) — `.github/workflows/`로 옮기면 켜짐(위 안내 참고) |
-| 5 | 실데이터/데모 구분 | 채널 칩 `YT·실측` / `IG·데모`, 홈 상단 실측 카드와 범례 한 줄 |
-| 6 | 테스트 | `npm test` — 기존 19개 + 유튜브 파서·매핑 19개 |
+| 5 | 실데이터/연동 전 구분 | 채널 칩 `YT·실측` / `IG·미연동`, 홈 상단 실측 카드와 범례 한 줄 |
+| 6 | 테스트 | `npm test` — 도메인·유튜브 파서·우동이·AI 추천·정리(migration) 테스트 |
 
 ## 구조
 
@@ -117,12 +127,11 @@ docs/
 │  ├─ app.js                  부트스트랩·라우터 연결
 │  ├─ router.js               해시 라우팅
 │  ├─ screens/{metrics,references,pipeline,collab,settings}.js
-│  ├─ domain/{normalize,validate,metrics,merge,import,live,udong,ai-pick}.js
-│  ├─ store/{indexed-db,backup}.js
-│  ├─ adapters/{mock,udong-import,udong-references,youtube,youtube-live,ai-picks,meta}.js
-│  └─ ui/{dom,format,toast}.js
+│  ├─ domain/{normalize,metrics,merge,import,live,udong,ai-pick,workspace,migrate}.js
+│  ├─ store/{state,indexed-db,backup}.js
+│  ├─ adapters/{udong-import,udong-references,youtube,youtube-live,ai-picks,meta}.js
+│  └─ ui/{dom,format,bits,toast}.js
 ├─ schemas/workspace.v1.schema.json
-├─ fixtures/workspace.demo.json
 └─ data/                      youtube-live.json(유튜브 실측) · udong-references.json(우동이 저장 보관함) · ai-picks.json(우동이 AI 추천)
 scripts/
 ├─ fetch-youtube.mjs          수집 CLI
@@ -135,19 +144,6 @@ tests/                        순수 도메인 로직 테스트(node)
 GitHub Pages → `main` 브랜치 `/docs` 폴더. `.nojekyll` 포함, 모든 경로는 상대경로(`./`)입니다.
 `sync-youtube` 워크플로우가 `docs/data/youtube-live.json`을 커밋하면 Pages가 자동 재빌드합니다.
 
-## 검증 기록 (2026-12-14)
-
-| 확인 | 결과 |
-|---|---|
-| 배포 주소 `@메이드빌딩` 탭 | 실제 영상 20편(쇼츠 8 · 롱폼 12) · 제목·조회·좋아요·길이·게시일 표시, 실측 카드 4개 수치 표시 |
-| 1920×945 / 1440×900 / 390×844 | 가로 넘침 0건(본문·카드·표 컨테이너 기준), 표는 제목 2줄 접기로 PC에서 전 열 노출 |
-| 콘솔 uncaught error | 0건(홈 실측/데모 탭 전환, 아코디언, 설정 화면 포함) |
-| 인스타 데모 채널 | 7일 조회 +450 등 기존 데모 수치 그대로 유지 |
-| 수집 스크립트 | 실측 20편 수집 · 경고 0건(조회 345·좋아요 9 등 실제 값) |
-| 로직 테스트 | `npm test` 38개 통과(기존 19 + 신규 19) |
-
-로직 테스트: `npm test` (Node 20, `tests/*.test.mjs` — 변화 계산·revision 충돌·중복 판정·batch 중복·유튜브 파서·실측 매핑).
-
 ---
 
-인스타 2채널은 아직 가짜 샘플입니다. 인스타 실데이터 연결과 댓글 수(YouTube Data API)는 다음 단계입니다.
+인스타 2채널은 아직 연동 전입니다(수치 미수집). 인스타 실데이터 연결과 댓글 수(YouTube Data API)는 다음 단계입니다.

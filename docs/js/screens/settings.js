@@ -34,7 +34,7 @@ export function renderSettings(root, ctx) {
               h('h2', { text: '계정 슬롯' }),
               live ? badge('유튜브 실측 연결', 'ok') : badge('전부 미연결', 'warn')),
             h('div', { class: 'card-sub', style: { marginBottom: '6px' } },
-              '유튜브는 공개 페이지 자동 수집(읽기 전용)으로 연결되어 있습니다. 인스타 2채널은 아직 데모 상태입니다. API 키는 쓰지 않습니다.'),
+              '유튜브는 공개 페이지 자동 수집(읽기 전용)으로 연결되어 있습니다. 인스타 2채널은 아직 연동 전입니다(수치를 수집하지 않습니다). API 키는 쓰지 않습니다.'),
             slotRow('ig-brand', slots['ig-brand'] || {}, 'instagram 계정', ctx),
             slotRow('ig-listing', slots['ig-listing'] || {}, '매물 계정', ctx),
             slotRow('youtube', slots.youtube || {}, 'YouTube 채널 ID', ctx, true),
@@ -114,14 +114,21 @@ export function renderSettings(root, ctx) {
             kv('적용된 batch', `${(ws.appliedBatchIds || []).length}건`),
             kv('작업공간', `${ws.workspaceId} · schema ${ws.schemaVersion}`),
             kv('시간대', ws.timezone),
-            kv('데이터 성격', live ? '인스타 2채널 데모 · 유튜브 실측' : (ws.isSynthetic ? '예 · 가짜 샘플' : '아니오')),
-            kv('외부 요청', [live ? 'youtube-live.json 1건' : null, ctx.store.udong ? 'udong-references.json 1건' : null, aiPicks ? 'ai-picks.json 1건' : null, 'fixture 1건'].filter(Boolean).join(' · ')),
+            kv('데이터 성격', live ? '유튜브 실측 · 인스타 2채널 연동 전' : '직접 입력 · 가져오기'),
+            kv('외부 요청', [live ? 'youtube-live.json 1건' : null, ctx.store.udong ? 'udong-references.json 1건' : null, aiPicks ? 'ai-picks.json 1건' : null].filter(Boolean).join(' · ') || '없음'),
+            ctx.store.cleanup?.changed
+              ? h('div', { class: 'note-line', style: { marginTop: '8px' } },
+                `이전 버전이 넣어 둔 표시용 데이터를 자동으로 정리했습니다 — 게시물 ${ctx.store.cleanup.removed.posts} · 지표 ${ctx.store.cleanup.removed.metricSnapshots} · 레퍼런스 ${ctx.store.cleanup.removed.references} · 기획 카드 ${ctx.store.cleanup.removed.contentItems}건`)
+              : null,
             h('div', { class: 'row', style: { marginTop: '10px' } },
               h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
-                await ctx.store.reset();
+                const ok = window.confirm('이 브라우저에 저장된 작업공간(카드·레퍼런스·가져오기 이력)을 모두 지우고 빈 상태로 돌립니다. 지우기 전에 위의 [전체 백업 내려받기]로 보관해 두세요. 계속할까요?');
+                if (!ok) return;
+                await ctx.store.resetWorkspace();
                 imp = null;
-                toast('가짜 fixture로 초기화했습니다.', 'ok');
-              } }, '데모 초기화'))),
+                toast('작업공간을 빈 상태로 되돌렸습니다.', 'ok');
+                ctx.rerender();
+              } }, '작업공간 비우기'))),
 
           h('section', { class: 'card' },
             h('div', { class: 'card-head' }, h('h2', { text: '적용 이력' })),
@@ -210,17 +217,17 @@ function dropzone(ctx) {
   h('div', { class: 'card-sub' }, '레퍼런스: referenceId, platform, url, accountLabel, capturedAt, views, likes, saves, tags, hookText …'),
   h('div', { class: 'row' },
     h('label', { class: 'btn', for: 'import-file' }, '파일 선택'),
-    h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => loadSample(ctx) }, '샘플 CSV 넣어보기')),
+    h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => loadSample(ctx) }, 'CSV 예시 양식 넣기')),
   input);
   return zone;
 }
 
 const SAMPLE_CSV = `referenceId,platform,url,accountLabel,capturedAt,views,likes,saves,tags,hookText,reuseStatus
-ref_demo_09,instagram,https://example.invalid/reel/demo-09?utm_source=test,가상 계정 F,2026-12-13,9100,340,52,"임대료,질문형","보증금 0원이면 정말 좋을까요",none
-ref_demo_10,youtube,http://example.invalid/watch/demo-10,가상 채널 G,2026-12-13,22000,900,,쇼츠,"이 골목에서 유일하게 남은 가게",none`;
+,instagram,https://www.instagram.com/reel/REEL_CODE_1/,타사 상가 전문 계정,2026-12-13,9100,340,52,"임대료,질문형","보증금 0원이면 정말 좋을까요",none
+,youtube,https://www.youtube.com/watch?v=VIDEO_ID,타사 임대 전문 채널,2026-12-13,22000,900,,쇼츠,"이 골목에서 유일하게 남은 가게",none`;
 
 async function loadSample(ctx) {
-  await ingest({ name: 'sample-reference.csv', text: async () => SAMPLE_CSV }, ctx);
+  await ingest({ name: 'reference-format-example.csv', text: async () => SAMPLE_CSV }, ctx);
 }
 
 async function handleFile(file, ctx) {

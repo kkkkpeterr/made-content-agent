@@ -2,7 +2,7 @@
   "name": "made-content-agent",
   "private": true,
   "type": "module",
-  "description": "메이드빌딩 콘텐츠 에이전트 (유튜브 @메이드빌딩 실측 연동 · 인스타는 데모)",
+  "description": "메이드빌딩 콘텐츠 에이전트 (유튜브 @메이드빌딩 실측 연동 · 인스타 2채널은 연동 전)",
   "scripts": {
     "test": "node --test tests/",
     "serve": "python3 -m http.server 8080 --directory docs",

@@ -50,7 +50,7 @@
 }
 .topbar-spacer { flex: 1 1 auto; }
 
-.demo-tag {
+.status-tag {
   display: inline-flex;
   align-items: center;
   height: 20px;

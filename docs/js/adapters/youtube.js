@@ -11,7 +11,7 @@ export const youtube = {
     return {
       connected: false,
       reason: 'NOT_CONNECTED',
-      note: '2단계에서 읽기 전용으로 연결합니다. 1단계는 가짜 데이터만 씁니다.',
+      note: '유튜브 수치는 공개 페이지 자동 수집(docs/data/youtube-live.json)으로 읽습니다. 이 어댑터는 Data API를 쓰지 않습니다.',
     };
   },
   async listChannels() {

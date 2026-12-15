@@ -65,7 +65,7 @@ export function renderCollab(root, ctx) {
         h('div', { class: 'roles' },
           h('div', {}, h('b', {}, '우동이'), h('span', {}, 'imports/udong-* — 레퍼런스·가져온 지표·일정 원본')),
           h('div', {}, h('b', {}, '동동이'), h('span', {}, 'handoff/copy-* 초안만. 원본 지표·발행 시각 수정 불가')),
-          h('div', {}, h('b', {}, '코덱스'), h('span', {}, '코드·fixture·검증 파일만. 실데이터 커밋 금지')),
+          h('div', {}, h('b', {}, '코덱스'), h('span', {}, '코드·검증 파일·테스트 데이터만. 실데이터 커밋 금지')),
           h('div', {}, h('b', {}, '운영자'), h('span', {}, '승인·단계·자산 연결. 게시 실행은 별도 승인'))))
     )
   );

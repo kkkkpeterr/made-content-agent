@@ -83,7 +83,7 @@ async function boot() {
   } catch (err) {
     document.getElementById('screen').replaceChildren(
       h('div', { class: 'empty' },
-        h('strong', {}, 'fixture를 불러오지 못했습니다.'),
+        h('strong', {}, '작업공간을 열지 못했습니다.'),
         h('div', {}, '정적 서버로 열어 주세요. 예: docs 폴더에서 python3 -m http.server 8080'),
         h('div', { class: 'card-sub', style: { marginTop: '6px' } }, String(err && err.message ? err.message : err))));
     return;

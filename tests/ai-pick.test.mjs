@@ -9,10 +9,10 @@ import {
   aiPickDraft, aiPickToReference, AI_PICK_TYPES,
 } from '../docs/js/domain/ai-pick.js';
 import { normalizeUrl } from '../docs/js/domain/normalize.js';
+import { createWorkspace } from '../docs/js/domain/workspace.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ai = JSON.parse(readFileSync(join(here, '../docs/data/ai-picks.json'), 'utf8'));
-const fixture = JSON.parse(readFileSync(join(here, '../docs/fixtures/workspace.demo.json'), 'utf8'));
 
 const NOW = '2026-12-20T00:00:00+09:00';
 const load = (now = NOW) => mapAiPicks(ai, { now });
@@ -172,8 +172,13 @@ test('레퍼런스로 저장은 실제 게시물 URL이 있을 때만 만든다'
   assert.equal(aiPickToReference(withoutUrl), null);
 });
 
-test('기존 작업공간 레퍼런스는 건드리지 않는다', () => {
-  const before = structuredClone(fixture.references);
+test('AI 추천을 읽어도 작업공간 레퍼런스는 건드리지 않는다', () => {
+  const workspace = createWorkspace({ now: NOW });
+  workspace.references = [{
+    id: 'ref_01', platform: 'instagram', canonicalUrl: 'https://www.instagram.com/reel/Cmanual01/',
+    accountLabel: '내가 저장한 계정', metrics: {}, revision: 1,
+  }];
+  const before = structuredClone(workspace.references);
   load();
-  assert.deepEqual(fixture.references, before);
+  assert.deepEqual(workspace.references, before);
 });

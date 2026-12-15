@@ -1,4 +1,4 @@
-/** IndexedDB 저장소. 브라우저가 막으면 메모리 저장으로 떨어진다(데모 한정). */
+/** IndexedDB 저장소. 브라우저가 막으면 메모리 저장으로 떨어진다(새로고침하면 초기화). */
 
 const DB_NAME = 'made-content-agent';
 const DB_VERSION = 1;

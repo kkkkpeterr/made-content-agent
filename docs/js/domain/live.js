@@ -3,8 +3,8 @@
  * 화면(app.js)과 테스트(tests/)가 같은 규칙을 쓰도록 여기에 모은다.
  *
  * 원칙
- *  - 가짜 fixture 게시물과 실측 게시물을 섞지 않는다: ch_yt 게시물은 실측으로 완전히 교체한다.
- *  - 인스타 채널(@madebuilding_official, @made.sale)은 데모 상태를 그대로 둔다.
+ *  - ch_yt 게시물은 수집 파일의 영상으로 완전히 교체한다(남은 옛 게시물을 섞지 않는다).
+ *  - 인스타 채널(@madebuilding_official, @made.sale)은 연동 전이라 게시물·수치를 만들지 않는다.
  *  - 실측 값에는 출처 evidence(확인 · 유튜브 공개 페이지)를 붙이고, 댓글·저장처럼
  *    유튜브가 공개하지 않는 지표는 값 없이 사유만 남긴다.
  */
@@ -237,11 +237,12 @@ export function mapLiveWorkspace(workspace, live, { appliedAt = new Date().toISO
   return {
     workspace: {
       ...workspace,
-      isSynthetic: Boolean(workspace.isSynthetic),
-      source: 'demo+live',
+      isSynthetic: false,
+      source: 'live+manual',
       dataSourceByChannel: {
         [LIVE_YT_CHANNEL_ID]: 'live',
-        ...Object.fromEntries(channels.filter((c) => c.id !== LIVE_YT_CHANNEL_ID).map((c) => [c.id, 'demo'])),
+        // 인스타 2채널은 아직 연동 전이다. '연동 전'과 '가짜 값'을 섞지 않는다.
+        ...Object.fromEntries(channels.filter((c) => c.id !== LIVE_YT_CHANNEL_ID).map((c) => [c.id, 'unlinked'])),
       },
       channels,
       posts,

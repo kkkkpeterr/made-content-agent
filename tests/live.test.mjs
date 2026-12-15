@@ -10,10 +10,11 @@ import {
   mergeHistory, computeDeltas, baseDateForRange,
 } from '../scripts/lib/youtube-parse.mjs';
 import { mapLiveWorkspace, LIVE_YT_CHANNEL_ID } from '../docs/js/domain/live.js';
+import { createWorkspace } from '../docs/js/domain/workspace.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const fixture = JSON.parse(readFileSync(join(here, '../docs/fixtures/workspace.demo.json'), 'utf8'));
 const live = JSON.parse(readFileSync(join(here, '../docs/data/youtube-live.json'), 'utf8'));
+const emptyWorkspace = () => createWorkspace({ now: '2026-12-14T00:00:00Z' });
 
 const RSS = `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
@@ -185,26 +186,31 @@ test('비교 기준일: 관측이 하루 빠져도 N일 이전 관측을 고른�
 /* ── 작업공간 반영 ───────────────────────── */
 
 test('실측 반영: ch_yt 게시물은 실제 영상으로 완전히 교체된다', () => {
-  const { workspace } = mapLiveWorkspace(fixture, live);
+  const { workspace } = mapLiveWorkspace(emptyWorkspace(), live);
   const ytPosts = workspace.posts.filter((p) => p.channelId === LIVE_YT_CHANNEL_ID);
   assert.equal(ytPosts.length, live.videos.length);
   assert.ok(ytPosts.every((p) => p.live === true && live.videos.some((v) => v.videoId === p.externalId)));
-  assert.ok(!workspace.posts.some((p) => p.id.startsWith('post_yt_0')), '가짜 유튜브 게시물이 남지 않는다');
-  assert.equal(workspace.posts.filter((p) => p.channelId === 'ch_ig_brand').length, 2, '인스타 데모 게시물은 유지');
+  assert.ok(!workspace.posts.some((p) => p.id.startsWith('post_yt_0')), '예전 게시물이 남지 않는다');
+  assert.equal(workspace.posts.filter((p) => p.channelId === 'ch_ig_brand').length, 0, '인스타 게시물은 만들지 않는다');
+  assert.equal(workspace.posts.filter((p) => p.channelId === 'ch_ig_listing').length, 0);
 });
 
-test('실측 반영: 인스타 채널은 데모 상태 그대로', () => {
-  const { workspace, summary } = mapLiveWorkspace(fixture, live);
+test('실측 반영: 인스타 채널은 연동 전 상태 그대로', () => {
+  const { workspace, summary } = mapLiveWorkspace(emptyWorkspace(), live);
   const ig = workspace.channels.find((c) => c.id === 'ch_ig_brand');
   assert.equal(ig.live, undefined);
-  assert.equal(workspace.dataSourceByChannel.ch_ig_brand, 'demo');
+  assert.equal(ig.connected, false);
+  assert.equal(workspace.dataSourceByChannel.ch_ig_brand, 'unlinked');
+  assert.equal(workspace.dataSourceByChannel.ch_ig_listing, 'unlinked');
+  assert.equal(workspace.source, 'live+manual');
+  assert.equal(workspace.isSynthetic, false);
   assert.equal(workspace.dataSourceByChannel[LIVE_YT_CHANNEL_ID], 'live');
   assert.equal(summary.externalId, 'UCBrdNss5PCepvYU1o9ubysw');
   assert.equal(summary.subscribersText, '구독자 5.05천명');
 });
 
 test('실측 반영: 스냅샷·출처가 붙고 댓글은 사유와 함께 미확인', () => {
-  const { workspace } = mapLiveWorkspace(fixture, live);
+  const { workspace } = mapLiveWorkspace(emptyWorkspace(), live);
   const lastDate = live.localDate;
   const snaps = workspace.metricSnapshots.filter((s) => s.postId.startsWith('post_yt_') && s.localDate === lastDate);
   assert.equal(snaps.length, live.videos.length);
@@ -218,7 +224,7 @@ test('실측 반영: 스냅샷·출처가 붙고 댓글은 사유와 함께 미�
 });
 
 test('실측 반영: 첫 수집일에는 7·28일 비교가 아직 없다', () => {
-  const { summary } = mapLiveWorkspace(fixture, live);
+  const { summary } = mapLiveWorkspace(emptyWorkspace(), live);
   assert.equal(summary.baseDates[7], live.deltas['7'].baseDate);
   assert.equal(summary.baseDates[28], null);
   assert.equal(summary.historyDays, live.history.length);
@@ -226,14 +232,13 @@ test('실측 반영: 첫 수집일에는 7·28일 비교가 아직 없다', () =
 
 test('실측 반영: 기획 카드의 끊어진 게시물 연결을 지운다', () => {
   const ws = {
-    ...fixture,
+    ...emptyWorkspace(),
     contentItems: [
-      ...fixture.contentItems,
-      { id: 'item_yt', channelId: LIVE_YT_CHANNEL_ID, postId: 'post_yt_01', title: '가짜 연결', stage: 'published', revision: 1, updatedAt: fixture.exportedAt },
+      { id: 'item_01', channelId: LIVE_YT_CHANNEL_ID, postId: 'post_yt_old', title: '예전 연결', stage: 'published', revision: 1, updatedAt: '2026-12-14T00:00:00Z' },
     ],
   };
   const { workspace } = mapLiveWorkspace(ws, live);
-  assert.equal(workspace.contentItems.find((i) => i.id === 'item_yt').postId, null);
+  assert.equal(workspace.contentItems.find((i) => i.id === 'item_01').postId, null);
 });
 
 test('실측 수집 파일 자체가 실제 형식이다 (영상 15편 이상, 쇼츠 포함, 실제 수치)', () => {

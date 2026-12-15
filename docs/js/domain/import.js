@@ -178,7 +178,7 @@ export function planCsvImport({ workspace, headers, rows, mapping, kind, batchId
         localDate: mapped.localDate,
         capturedAt: mapped.capturedAt || `${mapped.localDate}T00:00:00Z`,
         metricScope: mapped.metricScope || 'media.lifetime.observed',
-        definitionVersion: mapped.definitionVersion || 'demo-v1',
+        definitionVersion: mapped.definitionVersion || 'import-v1',
         values: { views: toInt(mapped.views), likes: toInt(mapped.likes), comments: toInt(mapped.comments), saves: toInt(mapped.saves), shares: null },
         evidenceByMetric: { views: 'e_import', likes: 'e_import', comments: 'e_import', saves: 'e_unavailable', shares: 'e_unavailable' },
         evidenceRef: 'e_import',

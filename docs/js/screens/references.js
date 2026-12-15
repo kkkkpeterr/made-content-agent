@@ -475,11 +475,11 @@ function stringify(v) {
 
 function openAddRef(ctx) {
   const ws = ctx.store.workspace;
-  const url = h('input', { id: 'add-url', type: 'url', placeholder: 'https://example.invalid/reel/...' });
+  const url = h('input', { id: 'add-url', type: 'url', placeholder: 'https://www.instagram.com/reel/…' });
   const platform = h('select', { id: 'add-platform' },
     h('option', { value: 'instagram' }, 'Instagram'),
     h('option', { value: 'youtube' }, 'YouTube'));
-  const account = h('input', { id: 'add-account', type: 'text', placeholder: '계정 라벨 (가상)' });
+  const account = h('input', { id: 'add-account', type: 'text', placeholder: '계정 라벨 (예: 타사 상가 전문 계정)' });
   const captured = h('input', { id: 'add-captured', type: 'date', value: new Date().toISOString().slice(0, 10) });
   const views = h('input', { id: 'add-views', type: 'number', min: '0', placeholder: '비우면 미확인' });
   const likes = h('input', { id: 'add-likes', type: 'number', min: '0', placeholder: '비우면 미확인' });

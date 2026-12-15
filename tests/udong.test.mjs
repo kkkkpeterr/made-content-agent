@@ -5,12 +5,34 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { mapUdongReferences, udongEvidenceId, UDONG_SOURCE } from '../docs/js/domain/udong.js';
+import { createWorkspace } from '../docs/js/domain/workspace.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const fixture = JSON.parse(readFileSync(join(here, '../docs/fixtures/workspace.demo.json'), 'utf8'));
 const udong = JSON.parse(readFileSync(join(here, '../docs/data/udong-references.json'), 'utf8'));
 
-const workspace = () => ({ ...structuredClone(fixture), evidence: structuredClone(fixture.evidence) });
+const MANUAL_REF = {
+  id: 'ref_01',
+  platform: 'instagram',
+  externalId: null,
+  canonicalUrl: 'https://www.instagram.com/reel/Cmanual01/',
+  accountLabel: '내가 직접 저장한 계정',
+  capturedAt: '2026-12-14T00:00:00Z',
+  metrics: { views: 1200, likes: 80, saves: null },
+  hook: { first3sText: '직접 넣은 문구', visual: '' },
+  tags: ['직접'],
+  memo: '',
+  reuseStatus: 'none',
+  source: 'manual',
+  evidenceRef: 'e_manual',
+  revision: 1,
+  updatedAt: '2026-12-14T00:00:00Z',
+};
+
+const workspace = () => {
+  const ws = createWorkspace({ now: '2026-12-14T00:00:00Z' });
+  ws.references = [structuredClone(MANUAL_REF)];
+  return ws;
+};
 
 test('우동이 파일은 필요한 메타데이터를 갖는다', () => {
   assert.ok(Array.isArray(udong.items) && udong.items.length > 0);

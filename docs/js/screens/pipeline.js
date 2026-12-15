@@ -236,7 +236,7 @@ function openItem(itemId, ctx) {
       : callout('완성 파일 참조가 없습니다. 파일은 참조만 저장합니다(바이너리 업로드 없음).', 'danger'),
 
     sectionTitle('발행 기록', '예약과 분리'),
-    h('div', { class: 'note-line', text: '플랫폼에서 확인한 게시 링크와 시각을 입력해야 기록됩니다. 이 데모는 발행을 실행하지 않습니다.' }),
+    h('div', { class: 'note-line', text: '플랫폼에서 직접 올린 뒤, 확인한 게시 링크와 시각을 입력해야 기록됩니다. 이 앱은 발행을 실행하지 않습니다.' }),
     h('div', { class: 'form-grid' },
       field('게시 링크', linkInput),
       field('게시 시각', publishedInput)),
@@ -256,7 +256,7 @@ function openItem(itemId, ctx) {
           publishedAt: new Date(publishedInput.value).toISOString(),
           postId: current.postId || null,
         }, current.revision);
-        toast('발행 기록을 저장했습니다. (외부 발행 실행 0건)', 'ok');
+        toast('발행 기록을 저장했습니다. (외부 발행 실행 없음)', 'ok');
         closeDrawer();
       } }, '발행 기록 저장')),
 

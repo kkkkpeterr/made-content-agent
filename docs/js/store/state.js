@@ -1,5 +1,7 @@
 import { idbGet, idbSet, idbClear } from './indexed-db.js';
 import { applyEdit, nextId, nowIso } from '../domain/merge.js';
+import { createWorkspace } from '../domain/workspace.js';
+import { removeLegacyDemoData } from '../domain/migrate.js';
 import { fetchLiveYoutube, applyLiveYoutube } from '../adapters/youtube-live.js';
 import { fetchUdongReferences, applyUdongReferences } from '../adapters/udong-references.js';
 import { fetchAiPicks, applyAiPicks } from '../adapters/ai-picks.js';
@@ -19,6 +21,7 @@ export const store = {
   aiPicks: null, // 우동이 큐레이션 AI 추천(없으면 null)
   aiPicksError: null,
   aiPicksLoadedAt: null, // 마지막으로 성공한 시각(실패해도 이전 카드는 유지)
+  cleanup: null, // 예전 샘플 정리 요약({changed, removed})
 
   subscribe(fn) {
     listeners.add(fn);
@@ -30,16 +33,19 @@ export const store = {
   },
 
   async init() {
-    const fixture = await fetch('./fixtures/workspace.demo.json', { cache: 'no-store' }).then((r) => r.json());
     const saved = await idbGet(KEY);
     if (saved.ok && saved.value && saved.value.workspace) {
-      this.state = saved.value;
+      // 예전에 이 브라우저에 저장된 작업공간. 가짜 샘플 잔여 기록만 골라 지운다.
+      const result = removeLegacyDemoData(saved.value.workspace);
+      this.cleanup = { changed: result.changed, removed: result.removed };
+      this.state = result.changed ? { ...saved.value, workspace: result.workspace } : saved.value;
       this.storage = 'indexeddb';
-      this.seededFrom = '저장된 작업공간';
+      this.seededFrom = result.changed ? '저장된 작업공간 (예전 샘플 정리함)' : '저장된 작업공간';
+      if (result.changed) await this.persist();
     } else {
-      this.state = seed(fixture);
+      this.state = seed();
       this.storage = saved.ok ? 'indexeddb' : 'memory';
-      this.seededFrom = '가짜 fixture';
+      this.seededFrom = '새 작업공간';
       await this.persist();
     }
     await this.refreshLive();
@@ -118,11 +124,12 @@ export const store = {
     return ok;
   },
 
-  async reset() {
+  /** 이 브라우저에 저장된 작업공간을 지우고 빈 실사용 작업공간으로 되돌린다. */
+  async resetWorkspace() {
     await idbClear(KEY);
-    const fixture = await fetch('./fixtures/workspace.demo.json', { cache: 'no-store' }).then((r) => r.json());
-    this.state = seed(fixture);
-    this.seededFrom = '가짜 fixture';
+    this.state = seed();
+    this.seededFrom = '새 작업공간';
+    this.cleanup = null;
     await this.refreshLive();
     await this.refreshUdong();
     await this.refreshAiPicks();
@@ -246,22 +253,9 @@ export const store = {
   },
 };
 
-function seed(fixture) {
+function seed() {
   return {
-    workspace: {
-      ...fixture,
-      appliedBatchIds: [fixture.batchId],
-      settings: {
-        timezone: 'Asia/Seoul',
-        presentationNotes: '발표 모드: 홈·칸반에서 내부 메모와 편집 버튼을 숨깁니다.',
-        slots: {
-          'ig-brand': { label: '브랜드 Instagram', handle: '@madebuilding_official', externalId: null, connected: false },
-          'ig-listing': { label: '매물 Instagram', handle: '@made.sale', externalId: null, connected: false },
-          youtube: { label: 'YouTube', handle: '@메이드빌딩', channelId: null, connected: false },
-        },
-      },
-      activity: [{ at: fixture.exportedAt, message: '가짜 fixture로 데모 작업공간을 만들었습니다.' }],
-    },
+    workspace: createWorkspace(),
     meta: { createdAt: nowIso(), storage: 'indexeddb' },
   };
 }
