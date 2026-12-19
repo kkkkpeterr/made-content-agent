@@ -206,7 +206,8 @@ test('실측 반영: 인스타 채널은 연동 전 상태 그대로', () => {
   assert.equal(workspace.isSynthetic, false);
   assert.equal(workspace.dataSourceByChannel[LIVE_YT_CHANNEL_ID], 'live');
   assert.equal(summary.externalId, 'UCBrdNss5PCepvYU1o9ubysw');
-  assert.equal(summary.subscribersText, '구독자 5.05천명');
+  assert.equal(summary.subscribersText, live.channel.subscribersText);
+  assert.match(summary.subscribersText, /^구독자\s/);
 });
 
 test('실측 반영: 스냅샷·출처가 붙고 댓글은 사유와 함께 미확인', () => {
