@@ -12,13 +12,13 @@
     "subscribersApproximate": true,
     "videoCount": 665,
     "videoCountText": "동영상 665개",
-    "totalViews": 620926,
-    "totalViewsText": "조회수 620,926회",
+    "totalViews": 621074,
+    "totalViewsText": "조회수 621,074회",
     "joinedAt": "2022-04-14"
   },
-  "collectedAt": "2026-12-21T22:48:33.566Z",
-  "localDate": "2026-12-22",
-  "historyDays": 9,
+  "collectedAt": "2026-12-22T22:49:59.994Z",
+  "localDate": "2026-12-23",
+  "historyDays": 10,
   "firstCollectedAt": "2026-12-14T03:23:23.196Z",
   "videos": [
     {
@@ -32,8 +32,8 @@
       "publishedAt": "2026-12-17T08:00:01+00:00",
       "publishedYmd": "2026-12-17",
       "publishedPrecision": "datetime",
-      "views": 1097,
-      "likes": 16,
+      "views": 1145,
+      "likes": 17,
       "comments": null,
       "commentsStatus": "unavailable"
     },
@@ -48,7 +48,7 @@
       "publishedAt": "2026-12-10T07:10:04+00:00",
       "publishedYmd": "2026-12-10",
       "publishedPrecision": "datetime",
-      "views": 453,
+      "views": 459,
       "likes": 9,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -64,7 +64,7 @@
       "publishedAt": "2026-08-26T08:00:19+00:00",
       "publishedYmd": "2026-08-26",
       "publishedPrecision": "datetime",
-      "views": 1055,
+      "views": 1057,
       "likes": 9,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -96,7 +96,7 @@
       "publishedAt": "2026-08-25T08:00:01+00:00",
       "publishedYmd": "2026-08-25",
       "publishedPrecision": "datetime",
-      "views": 1319,
+      "views": 1320,
       "likes": 3,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -112,7 +112,7 @@
       "publishedAt": "2026-08-24T08:00:12+00:00",
       "publishedYmd": "2026-08-24",
       "publishedPrecision": "datetime",
-      "views": 1355,
+      "views": 1362,
       "likes": 14,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -144,7 +144,7 @@
       "publishedAt": "2026-08-21T08:00:21+00:00",
       "publishedYmd": "2026-08-21",
       "publishedPrecision": "datetime",
-      "views": 671,
+      "views": 673,
       "likes": 2,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -176,7 +176,7 @@
       "publishedAt": "2026-08-19T08:00:11+00:00",
       "publishedYmd": "2026-08-19",
       "publishedPrecision": "datetime",
-      "views": 861,
+      "views": 862,
       "likes": 1,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -1491,16 +1491,147 @@
           "comments": null
         }
       ]
+    },
+    {
+      "localDate": "2026-12-23",
+      "capturedAt": "2026-12-22T22:49:59.994Z",
+      "channel": {
+        "subscribers": 5050,
+        "videoCount": 665,
+        "totalViews": 621074
+      },
+      "videos": [
+        {
+          "videoId": "8z2gL-0i0Zw",
+          "views": 1145,
+          "likes": 17,
+          "comments": null
+        },
+        {
+          "videoId": "BLuMhqeRPvM",
+          "views": 459,
+          "likes": 9,
+          "comments": null
+        },
+        {
+          "videoId": "ZXfYuNx0uY0",
+          "views": 1057,
+          "likes": 9,
+          "comments": null
+        },
+        {
+          "videoId": "Uox_QpRi3AI",
+          "views": 1307,
+          "likes": 3,
+          "comments": null
+        },
+        {
+          "videoId": "B3Cq20awbhE",
+          "views": 1320,
+          "likes": 3,
+          "comments": null
+        },
+        {
+          "videoId": "3wTWDfNNSA4",
+          "views": 1362,
+          "likes": 14,
+          "comments": null
+        },
+        {
+          "videoId": "2vhQ7outWOU",
+          "views": 571,
+          "likes": 1,
+          "comments": null
+        },
+        {
+          "videoId": "Rm1PF-ufK14",
+          "views": 673,
+          "likes": 2,
+          "comments": null
+        },
+        {
+          "videoId": "dy4sve2axys",
+          "views": 522,
+          "likes": 5,
+          "comments": null
+        },
+        {
+          "videoId": "AuQxX5JjfEs",
+          "views": 862,
+          "likes": 1,
+          "comments": null
+        },
+        {
+          "videoId": "Rw6VeWy2S9o",
+          "views": 2188,
+          "likes": 5,
+          "comments": null
+        },
+        {
+          "videoId": "Z75ipcWYz9w",
+          "views": 267,
+          "likes": 7,
+          "comments": null
+        },
+        {
+          "videoId": "3A8ohQDlfF4",
+          "views": 1027,
+          "likes": 1,
+          "comments": null
+        },
+        {
+          "videoId": "-WbtMEXy0Yc",
+          "views": 264,
+          "likes": 4,
+          "comments": null
+        },
+        {
+          "videoId": "58ujSdj-X4I",
+          "views": 1681,
+          "likes": 4,
+          "comments": null
+        },
+        {
+          "videoId": "38Q_LgNAvhk",
+          "views": 376,
+          "likes": 2,
+          "comments": null
+        },
+        {
+          "videoId": "8JAnuG7WzT8",
+          "views": 403,
+          "likes": 7,
+          "comments": null
+        },
+        {
+          "videoId": "kDRlGFhvTK0",
+          "views": 503,
+          "likes": 7,
+          "comments": null
+        },
+        {
+          "videoId": "Tse6N5dM2Js",
+          "views": 214,
+          "likes": 5,
+          "comments": null
+        },
+        {
+          "videoId": "LhNkrkMIVzQ",
+          "views": 862,
+          "likes": 16,
+          "comments": null
+        }
+      ]
     }
   ],
   "deltas": {
     "7": {
-      "baseDate": "2026-12-15",
+      "baseDate": "2026-12-16",
       "available": true,
-      "note": "2026-12-15 → 2026-12-22",
+      "note": "2026-12-16 → 2026-12-23",
       "channel": {
         "views": {
-          "value": 203,
+          "value": 184,
           "tracked": 19
         },
         "likes": {
@@ -1510,23 +1641,23 @@
       },
       "videos": {
         "BLuMhqeRPvM": {
-          "views": 89,
+          "views": 82,
           "likes": 0
         },
         "ZXfYuNx0uY0": {
-          "views": 21,
+          "views": 19,
           "likes": 0
         },
         "Uox_QpRi3AI": {
-          "views": 4,
+          "views": 3,
           "likes": 0
         },
         "B3Cq20awbhE": {
-          "views": 11,
+          "views": 12,
           "likes": 0
         },
         "3wTWDfNNSA4": {
-          "views": 43,
+          "views": 37,
           "likes": 1
         },
         "2vhQ7outWOU": {
@@ -1534,15 +1665,15 @@
           "likes": 0
         },
         "Rm1PF-ufK14": {
-          "views": 13,
+          "views": 14,
           "likes": 0
         },
         "dy4sve2axys": {
-          "views": 8,
+          "views": 6,
           "likes": 0
         },
         "AuQxX5JjfEs": {
-          "views": 0,
+          "views": 1,
           "likes": 0
         },
         "Rw6VeWy2S9o": {
@@ -1550,7 +1681,7 @@
           "likes": 0
         },
         "Z75ipcWYz9w": {
-          "views": 1,
+          "views": 0,
           "likes": 0
         },
         "3A8ohQDlfF4": {
@@ -1558,7 +1689,7 @@
           "likes": 0
         },
         "-WbtMEXy0Yc": {
-          "views": 1,
+          "views": 0,
           "likes": 0
         },
         "58ujSdj-X4I": {
@@ -1566,7 +1697,7 @@
           "likes": 0
         },
         "38Q_LgNAvhk": {
-          "views": 1,
+          "views": 0,
           "likes": 0
         },
         "8JAnuG7WzT8": {
@@ -1574,7 +1705,7 @@
           "likes": 0
         },
         "kDRlGFhvTK0": {
-          "views": 4,
+          "views": 3,
           "likes": 0
         },
         "Tse6N5dM2Js": {
@@ -1590,7 +1721,7 @@
     "28": {
       "baseDate": null,
       "available": false,
-      "note": "첫 관측 2026-12-22 · 28일 비교 전",
+      "note": "첫 관측 2026-12-23 · 28일 비교 전",
       "channel": null,
       "videos": {}
     }
