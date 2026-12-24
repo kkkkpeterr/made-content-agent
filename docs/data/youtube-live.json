@@ -272,7 +272,7 @@
       "publishedAt": null,
       "publishedYmd": null,
       "publishedPrecision": "unknown",
-      "views": null,
+      "views": 377,
       "likes": null,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -288,7 +288,7 @@
       "publishedAt": null,
       "publishedYmd": null,
       "publishedPrecision": "unknown",
-      "views": null,
+      "views": 407,
       "likes": null,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -304,7 +304,7 @@
       "publishedAt": null,
       "publishedYmd": null,
       "publishedPrecision": "unknown",
-      "views": null,
+      "views": 505,
       "likes": null,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -320,7 +320,7 @@
       "publishedAt": null,
       "publishedYmd": null,
       "publishedPrecision": "unknown",
-      "views": null,
+      "views": 214,
       "likes": null,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -336,7 +336,7 @@
       "publishedAt": null,
       "publishedYmd": null,
       "publishedPrecision": "unknown",
-      "views": null,
+      "views": 862,
       "likes": null,
       "comments": null,
       "commentsStatus": "unavailable"
@@ -1855,31 +1855,31 @@
         },
         {
           "videoId": "38Q_LgNAvhk",
-          "views": null,
+          "views": 377,
           "likes": null,
           "comments": null
         },
         {
           "videoId": "8JAnuG7WzT8",
-          "views": null,
+          "views": 407,
           "likes": null,
           "comments": null
         },
         {
           "videoId": "kDRlGFhvTK0",
-          "views": null,
+          "views": 505,
           "likes": null,
           "comments": null
         },
         {
           "videoId": "Tse6N5dM2Js",
-          "views": null,
+          "views": 214,
           "likes": null,
           "comments": null
         },
         {
           "videoId": "LhNkrkMIVzQ",
-          "views": null,
+          "views": 862,
           "likes": null,
           "comments": null
         }
@@ -2039,5 +2039,7 @@
     "withComments": 0,
     "watchCalls": 5
   },
-  "warnings": []
+  "warnings": [
+    "watch 페이지 429(구글 차단)로 보충 5편(38Q_LgNAvhk·8JAnuG7WzT8·kDRlGFhvTK0·Tse6N5dM2Js·LhNkrkMIVzQ)의 조회수를 채널 동영상 탭에서 2026-12-25 08:14 KST 보완(좋아요·게시일 null 유지)."
+  ]
 }
