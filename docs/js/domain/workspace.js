@@ -7,7 +7,7 @@
  *  - 기획·제작·캘린더·가져오기: 사용자가 앱에서 직접 만든 것
  *  - 인스타그램 2채널(@madebuilding_official, @made.sale): 아직 연동 전. 수치를 지어내지 않는다.
  *
- * 그래서 빈 작업공간에는 게시물·지표·레퍼런스·카드가 하나도 없고, 채널 3개와
+ * 그래서 빈 작업공간에는 게시물·지표·레퍼런스·카드가 하나도 없고, 채널 4개와
  * '값이 없을 때 쓰는 출처 표기'만 들어 있다. 처음부터 0건으로 시작한다.
  */
 import { nowIso } from './merge.js';
@@ -16,6 +16,14 @@ export const WORKSPACE_SCHEMA_VERSION = '1.0.0';
 export const WORKSPACE_ID = 'ws_made_content';
 
 /** 채널 ID는 화면·수집 파일이 함께 쓰는 고정값이다. */
+export const CHANNEL_PERSONAL = 'ch_personal';
+
+// 가칭, 설정 탭에서 수정
+const personal = {
+  label: '개인 채널', handle: '@home.land.money', externalId: null,
+  connected: false, dataSource: 'unlinked',
+};
+
 export const CHANNEL_YT = 'ch_yt';
 export const CHANNEL_IG_BRAND = 'ch_ig_brand';
 export const CHANNEL_IG_LISTING = 'ch_ig_listing';
@@ -64,6 +72,10 @@ export function baseChannels(now = nowIso()) {
       handle: '@made.sale', externalId: null, connected: false, dataSource: 'unlinked',
       updatedAt: now, revision: 1,
     },
+    {
+      id: CHANNEL_PERSONAL, platform: 'instagram', platforms: ['instagram', 'youtube'],
+      role: 'personal', ...personal, updatedAt: now, revision: 1,
+    },
   ];
 }
 
@@ -80,6 +92,7 @@ export function baseSettings() {
         label: '매물 Instagram', handle: '@made.sale', externalId: null,
         connected: false, dataSource: 'unlinked',
       },
+      personal: { ...personal },
       youtube: {
         label: 'YouTube', handle: '@메이드빌딩', channelId: null,
         connected: false, dataSource: 'live',
@@ -118,4 +131,39 @@ export function ensureBaseChannels(channels, now = nowIso()) {
     if (!list.some((c) => c.id === base.id)) list.push(base);
   }
   return list;
+}
+
+const slotChannels = {
+  'ig-brand': CHANNEL_IG_BRAND,
+  'ig-listing': CHANNEL_IG_LISTING,
+  youtube: CHANNEL_YT,
+  personal: CHANNEL_PERSONAL,
+};
+
+export function ensureBaseSettings(settings = {}) {
+  const defaults = baseSettings();
+  return { ...defaults, ...settings, slots: { ...defaults.slots, ...settings.slots } };
+}
+
+// 공백만 입력한 이름·핸들은 유지하고 빈 외부 ID는 null로 지운다.
+export function applySlotUpdate(workspace, slotKey, patch) {
+  if (!Object.hasOwn(slotChannels, slotKey)) throw new RangeError('알 수 없는 슬롯');
+  const settings = ensureBaseSettings(workspace.settings);
+  const slot = { ...settings.slots[slotKey] };
+  const display = {};
+  for (const key of ['label', 'handle']) {
+    const value = patch[key]?.trim();
+    if (value) display[key] = value;
+  }
+  for (const key of ['externalId', 'channelId']) {
+    if (key in patch) slot[key] = patch[key]?.trim() || null;
+  }
+  settings.slots[slotKey] = { ...slot, ...display };
+  const channels = workspace.channels.map((channel) =>
+    channel.id === slotChannels[slotKey] ? { ...channel, ...display } : channel);
+  return { ...workspace, settings, channels };
+}
+
+export function filterItemsByChannel(items, channelId) {
+  return channelId == null || channelId === 'all' ? items : items.filter((item) => item.channelId === channelId);
 }

@@ -19,7 +19,7 @@
  */
 import { nowIso } from './merge.js';
 import {
-  WORKSPACE_ID, baseEvidence, ensureBaseChannels,
+  WORKSPACE_ID, baseEvidence, ensureBaseChannels, ensureBaseSettings,
 } from './workspace.js';
 
 /** 'demo' 가 id 토막으로 들어간 값 (ws_demo, ch_demo_brand, demo_ig_media_01, ref_demo_09 …) */
@@ -144,13 +144,13 @@ export function removeLegacyDemoData(workspace, { now = nowIso() } = {}) {
     handoffs: handoffsResult.kept,
     appliedBatchIds: (workspace.appliedBatchIds || []).filter((id) => !isDemoId(id)),
     activity: (workspace.activity || []).filter((a) => !looksLikeSampleMessage(a?.message)),
-    settings: {
+    settings: ensureBaseSettings({
       ...(workspace.settings || {}),
       slots: Object.fromEntries(Object.entries(workspace.settings?.slots || {}).map(([key, slot]) => [
         key,
         slot?.dataSource === 'demo' ? { ...slot, dataSource: 'unlinked', connected: false } : slot,
       ])),
-    },
+    }),
   };
 
   const removed = {
@@ -165,7 +165,7 @@ export function removeLegacyDemoData(workspace, { now = nowIso() } = {}) {
     activity: (workspace.activity || []).length - next.activity.length,
     batches: (workspace.appliedBatchIds || []).length - next.appliedBatchIds.length,
   };
-  const changed = Object.values(removed).some((n) => n > 0)
+  const cleaned = Object.values(removed).some((n) => n > 0)
     || workspace.isSynthetic === true
     || workspace.source === 'demo'
     || workspace.source === 'demo+live'
@@ -173,8 +173,10 @@ export function removeLegacyDemoData(workspace, { now = nowIso() } = {}) {
     || 'batchId' in workspace
     || 'exportedAt' in workspace;
 
-  if (changed) {
-    next.updatedAt = now;
+  const changed = cleaned || channels.length !== channelsResult.kept.length
+    || Object.keys(next.settings.slots).some((key) => !Object.hasOwn(workspace.settings?.slots || {}, key));
+  if (changed) next.updatedAt = now;
+  if (cleaned) {
     next.activity = [
       { at: now, message: `이전 버전 표시용 데이터를 정리했습니다 — 게시물 ${removed.posts} · 지표 ${removed.metricSnapshots} · 레퍼런스 ${removed.references} · 파일 ${removed.assets} · 기획 카드 ${removed.contentItems} · 협업 작업 ${removed.handoffs}건` },
       ...next.activity,

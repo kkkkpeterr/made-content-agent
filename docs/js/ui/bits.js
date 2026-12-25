@@ -75,3 +75,15 @@ export function channelLabel(workspace, channelId) {
   if (!ch) return '—';
   return ch.label;
 }
+
+export function channelSelect(ws, id, selectedId) {
+  return h('select', { id }, ws.channels.map((c) =>
+    h('option', { value: c.id, selected: c.id === selectedId }, `${c.label} (${c.handle})`)));
+}
+
+export function channelColor(id) {
+  return ({
+    ch_yt: 'var(--danger)', ch_ig_brand: 'var(--navy)',
+    ch_ig_listing: 'var(--gold)', ch_personal: 'var(--ch-personal)',
+  })[id] || 'var(--muted)';
+}

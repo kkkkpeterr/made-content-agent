@@ -1,7 +1,7 @@
 # made-content-agent
 
 메이드빌딩(주거·상업용 부동산) 인스타그램·유튜브 콘텐츠 에이전트.
-**유튜브 `@메이드빌딩`(`UCBrdNss5PCepvYU1o9ubysw`) 실측 연동 완료.** 인스타 2채널(`@madebuilding_official`·`@made.sale`)은 아직 연동 전입니다.
+**유튜브 `@메이드빌딩`(`UCBrdNss5PCepvYU1o9ubysw`) 실측 연동 완료.** 인스타 2채널(`@madebuilding_official`·`@made.sale`)과 개인 채널은 아직 연동 전입니다.
 
 - 앱 주소: <https://kkkkpeterr.github.io/made-content-agent/>
 - 설계서: [`docs/content-agent-plan-v1.md`](docs/content-agent-plan-v1.md)
@@ -15,10 +15,11 @@
 | `@메이드빌딩` (YouTube) | **실측** — 유튜브 공개 페이지 자동 수집(RSS·채널 정보·동영상 탭·쇼츠 응답), 최신 영상 20편 + 7/28일 비교용 일별 스냅샷 누적 | 채널 칩 `YT·실측`, 헤더 `유튜브 실측 · 인스타 연동 전` |
 | `@madebuilding_official` (IG) | **연동 전** — 수집하지 않음 | 채널 칩 `IG·미연동`, 수치 `—` |
 | `@made.sale` (IG) | **연동 전** — 수집하지 않음 | 채널 칩 `IG·미연동`, 수치 `—` |
+| 개인 채널 `@home.land.money` (IG·YT 예정) | **연동 전** — 가칭이며 설정에서 이름·핸들 수정 가능 | 채널 칩 `IG·YT·미연동`, 수치 `—` |
 
 ### 첫 실행 상태(빈 스켈레톤)
 
-- 채널 3개 + 출처 표기만 있고, **게시물·지표·레퍼런스·기획 카드는 0건**에서 시작합니다.
+- 채널 4개 + 출처 표기만 있고, **게시물·지표·레퍼런스·기획 카드는 0건**에서 시작합니다.
 - 화면을 열 때 `docs/data/` 의 파일 3개(유튜브 실측 · 우동이 저장 보관함 · AI 추천)만 읽어 채웁니다.
 - 예전 버전(가짜 fixture 시절)에 앱을 열었던 브라우저는 **새로고침 한 번으로** 그때 들어간 표시용 레코드만 자동 정리됩니다(`docs/js/domain/migrate.js`). 사용자가 직접 만든 카드·레퍼런스·가져오기 기록은 남습니다.
 
@@ -161,4 +162,4 @@ GitHub Pages → `main` 브랜치 `/docs` 폴더. `.nojekyll` 포함, 모든 경
 
 ---
 
-인스타 2채널은 아직 연동 전입니다(수치 미수집). 인스타 실데이터 연결과 댓글 수(YouTube Data API)는 다음 단계입니다.
+인스타 2채널과 개인 채널은 아직 연동 전입니다(수치 미수집). 인스타 실데이터 연결과 댓글 수(YouTube Data API)는 다음 단계입니다.

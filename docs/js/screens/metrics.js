@@ -3,7 +3,7 @@ import { signed, dateTimeLabel, ymdLabel, ymdOf, todayYmd } from '../ui/format.j
 import {
   METRIC_DEFS, computeDelta, latestObservedDate, seriesForPost, sparkPaths, shiftYmd, ymdOfIso,
 } from '../domain/metrics.js';
-import { badge, emptyState, sectionTitle, formatBadge, FORMAT_LABEL, STAGE_LABEL } from '../ui/bits.js';
+import { channelColor, badge, emptyState, sectionTitle, formatBadge, FORMAT_LABEL, STAGE_LABEL } from '../ui/bits.js';
 import { openDrawer } from '../ui/toast.js';
 import { go } from '../router.js';
 
@@ -16,7 +16,7 @@ export function renderMetrics(root, ctx) {
   if (!channels.some((c) => c.id === ui.channelId)) ui.channelId = channels[0]?.id;
   const channel = channels.find((c) => c.id === ui.channelId);
   const isLive = Boolean(channel?.live);
-  // 인스타 2채널은 아직 연동 전이다. 수치를 지어내지 않고 '—'/'연동 전'으로 둔다.
+  // 미연결 채널은 아직 연동 전이다. 수치를 지어내지 않고 '—'/'연동 전'으로 둔다.
   const unlinked = !isLive;
   const posts = (ws.posts || []).filter((p) => p.channelId === channel?.id);
   const postIds = new Set(posts.map((p) => p.id));
@@ -50,12 +50,12 @@ export function renderMetrics(root, ctx) {
           type: 'button',
           'aria-pressed': String(ch.id === ui.channelId),
           onclick: () => { ui.channelId = ch.id; ctx.rerender(); },
-        }, h('span', { class: 'dot', 'aria-hidden': 'true' }), `${ch.handle || ch.label}`,
-        h('span', { class: `chip-tag${ch.live ? ' is-live' : ''}`, text: `${ch.platform === 'youtube' ? 'YT' : 'IG'}·${ch.live ? '실측' : '미연동'}` })))),
+        }, h('span', { class: 'dot', style: { background: channelColor(ch.id) }, 'aria-hidden': 'true' }), `${ch.handle || ch.label}`,
+        h('span', { class: `chip-tag${ch.live ? ' is-live' : ''}`, text: `${(ch.platforms || [ch.platform]).map((p) => p === 'youtube' ? 'YT' : 'IG').join('·')}·${ch.live ? '실측' : '미연동'}` })))),
 
       h('div', { class: 'note-line', style: { marginTop: '8px' } },
         h('b', { text: '실측' }), ' 유튜브 공개 페이지 자동 수집 · ',
-        h('b', { text: '미연동' }), ' 인스타그램 2채널(연동 전이라 수치를 표시하지 않습니다)'),
+        h('b', { text: '미연동' }), ` ${channels.filter((c) => c.dataSource === 'unlinked').length}개 채널(연동 전이라 수치를 표시하지 않습니다)`),
 
       isLive && live ? liveSummaryCard(live) : null,
 
@@ -83,7 +83,7 @@ export function renderMetrics(root, ctx) {
           ? `게시물 ${posts.length}개 · 쇼츠 ${posts.filter((p) => p.format === 'short').length} · 롱폼 ${posts.filter((p) => p.format === 'video').length}`
           : `게시물 ${posts.length}개`),
       unlinked
-        ? emptyState('인스타그램 채널은 아직 연동 전입니다', `${channel?.handle || ''} 계정을 연결하면 게시물과 수치가 여기에 표시됩니다. 지금 보이는 실측은 유튜브 ${live?.handle || '@메이드빌딩'}뿐입니다.`)
+        ? emptyState(`${channel?.label} · 아직 연동 전입니다`, `${channel?.handle || ''} 계정을 연결하면 게시물과 수치가 여기에 표시됩니다.${live ? ` 지금 보이는 실측은 유튜브 ${live.handle}뿐입니다.` : ''}`)
         : posts.length
           ? postTable(posts, ws, from, asOf, ctx, { isLive, pending })
           : emptyState('게시물이 없습니다', '이 채널에 추적 중인 게시물이 아직 없습니다.'),
@@ -161,7 +161,7 @@ function kpiCell(def, delta, from, to, { isLive = false, pending = false, unlink
 function deltaNote(delta, from, to, { isLive = false, pending = false, live = null, unlinked = false } = {}) {
   if (unlinked) {
     return h('div', { class: 'note-line', style: { marginTop: '8px' } },
-      h('b', { text: '연동 전' }), ' · 인스타그램은 아직 수집하지 않습니다. 연결하기 전까지 수치는 비워 둡니다.');
+      h('b', { text: '연동 전' }), ' · 이 채널은 아직 수집하지 않습니다. 연결하기 전까지 수치는 비워 둡니다.');
   }
   const parts = [];
   if (pending) parts.push(`${mdLabel(to)} 첫 관측 — 같은 채널의 다음 수집부터 변화량을 셉니다`);
