@@ -410,7 +410,7 @@ function openDetail(ref, ws) {
 }
 
 function linkToPlan(ref, ws, ctx) {
-  const channel = channelSelect(ws, 'plan-channel', 'ch_ig_brand');
+  const channel = channelSelect(ws, 'plan-channel', ref.platform === 'youtube' ? 'ch_yt' : 'ch_ig_brand');
   openDrawer('기획에 연결', field('채널', channel),
     h('button', { class: 'btn btn-primary', type: 'button', onclick: () => {
       createPlan(ref, ws, ctx, channel.value);
