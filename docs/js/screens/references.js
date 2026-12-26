@@ -440,7 +440,7 @@ function openRoundupDetail(summary) {
   const roundup = summary?.roundup;
   const notes = summary?.notes || {};
   const sub = (text) => h('div', { class: 'card-sub', text });
-  openDrawer(`전원합의체 결산 — ${summary?.source || '2026-12-26'}`,
+  openDrawer(`결산 요약 · ${summary?.source || '전원합의체 2026-12-26'}`,
     h('div', {}, sub('표본과 한계'),
       h('div', { text: roundup?.sample || '—' }),
       h('div', { class: 'note-line', text: `한계: ${summary?.limitation || '연휴 스냅샷 / 저장·공유·단가 미확인'}` }),
