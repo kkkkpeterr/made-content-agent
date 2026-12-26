@@ -5,6 +5,7 @@ import { removeLegacyDemoData } from '../domain/migrate.js';
 import { fetchLiveYoutube, applyLiveYoutube } from '../adapters/youtube-live.js';
 import { fetchUdongReferences, applyUdongReferences } from '../adapters/udong-references.js';
 import { fetchAiPicks, applyAiPicks } from '../adapters/ai-picks.js';
+import { fetchPersonalPicks, applyPersonalPicks } from '../adapters/personal-picks.js';
 
 const KEY = 'workspace';
 
@@ -21,6 +22,8 @@ export const store = {
   aiPicks: null, // 우동이 큐레이션 AI 추천(없으면 null)
   aiPicksError: null,
   aiPicksLoadedAt: null, // 마지막으로 성공한 시각(실패해도 이전 카드는 유지)
+  personalPicks: null, // 개인 채널 추천(전원합의체, 없으면 null)
+  personalPicksError: null,
   cleanup: null, // 예전 샘플 정리 요약({changed, removed})
 
   subscribe(fn) {
@@ -51,6 +54,7 @@ export const store = {
     await this.refreshLive();
     await this.refreshUdong();
     await this.refreshAiPicks();
+    await this.refreshPersonalPicks();
     return this.state;
   },
 
@@ -117,6 +121,24 @@ export const store = {
     }
   },
 
+  /** 개인 채널 추천 파일을 다시 읽는다. 실패해도 직전에 읽은 카드는 지우지 않는다. */
+  async refreshPersonalPicks() {
+    const res = await fetchPersonalPicks();
+    if (!res.ok) {
+      this.personalPicksError = res.reason;
+      return { ok: false, reason: res.reason };
+    }
+    try {
+      const { picks, summary } = applyPersonalPicks(res.data);
+      this.personalPicks = { picks, summary };
+      this.personalPicksError = null;
+      return { ok: true, summary };
+    } catch (err) {
+      this.personalPicksError = err?.message || '적용 실패';
+      return { ok: false, reason: this.personalPicksError };
+    }
+  },
+
   async persist() {
     if (!this.state) return false;
     const ok = await idbSet(KEY, this.state);
@@ -133,6 +155,7 @@ export const store = {
     await this.refreshLive();
     await this.refreshUdong();
     await this.refreshAiPicks();
+    await this.refreshPersonalPicks();
     await this.persist();
     this.notify();
   },

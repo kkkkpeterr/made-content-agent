@@ -19,6 +19,7 @@ export function renderSettings(root, ctx) {
   const live = ctx.store.live || null;
   const udong = ctx.store.udong || null;
   const aiPicks = ctx.store.aiPicks || null;
+  const personalPicks = ctx.store.personalPicks || null;
 
   mount(root,
     h('div', { class: 'screen' },
@@ -52,7 +53,11 @@ export function renderSettings(root, ctx) {
 
             aiPicks ? h('div', { class: 'note-line', style: { marginTop: '6px' } },
               `우동이 AI 추천 ${aiPicks.summary.total}건(릴스 ${aiPicks.summary.reels} · 캐러셀 ${aiPicks.summary.carousels}) · ${dateTimeLabel(aiPicks.summary.collectedAt)} 수집`) :
-              (ctx.store.aiPicksError ? h('div', { class: 'note-line', style: { marginTop: '6px' } }, `AI 추천 파일을 읽지 못했습니다: ${ctx.store.aiPicksError}`) : null)),
+              (ctx.store.aiPicksError ? h('div', { class: 'note-line', style: { marginTop: '6px' } }, `AI 추천 파일을 읽지 못했습니다: ${ctx.store.aiPicksError}`) : null),
+
+            personalPicks ? h('div', { class: 'note-line', style: { marginTop: '6px' } },
+              `개인 채널 추천 ${personalPicks.summary.total}건 · ${personalPicks.summary.source} · ${dateTimeLabel(personalPicks.summary.collectedAt)} 수집`) :
+              (ctx.store.personalPicksError ? h('div', { class: 'note-line', style: { marginTop: '6px' } }, `개인 채널 추천 파일을 읽지 못했습니다: ${ctx.store.personalPicksError}`) : null)),
 
           h('section', { class: 'card' },
             h('div', { class: 'card-head' },
@@ -118,7 +123,7 @@ export function renderSettings(root, ctx) {
             kv('작업공간', `${ws.workspaceId} · schema ${ws.schemaVersion}`),
             kv('시간대', ws.timezone),
             kv('데이터 성격', `${live ? '유튜브 실측' : '직접 입력 · 가져오기'} · ${pending}개 채널 연동 전`),
-            kv('외부 요청', [live ? 'youtube-live.json 1건' : null, ctx.store.udong ? 'udong-references.json 1건' : null, aiPicks ? 'ai-picks.json 1건' : null].filter(Boolean).join(' · ') || '없음'),
+            kv('외부 요청', [live ? 'youtube-live.json 1건' : null, ctx.store.udong ? 'udong-references.json 1건' : null, aiPicks ? 'ai-picks.json 1건' : null, personalPicks ? 'personal-picks.json 1건' : null].filter(Boolean).join(' · ') || '없음'),
             ctx.store.cleanup?.changed && Object.values(ctx.store.cleanup.removed).some(Boolean)
               ? h('div', { class: 'note-line', style: { marginTop: '8px' } },
                 `이전 버전이 넣어 둔 표시용 데이터를 자동으로 정리했습니다 — 게시물 ${ctx.store.cleanup.removed.posts} · 지표 ${ctx.store.cleanup.removed.metricSnapshots} · 레퍼런스 ${ctx.store.cleanup.removed.references} · 기획 카드 ${ctx.store.cleanup.removed.contentItems}건`)

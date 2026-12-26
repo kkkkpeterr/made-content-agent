@@ -11,6 +11,9 @@ import {
   aiPickToReference, aiPickHandleLabel,
 } from '../domain/ai-pick.js';
 import { go, currentQuery, goQuery } from '../router.js';
+import {
+  PERSONAL_PICK_SOURCE_LABEL, personalPickDraft, personalPickLabel, reactionRankLine, adFieldLine,
+} from '../domain/personal-pick.js';
 
 let ui = { platform: 'all', tag: 'all', reuse: 'all', q: '' };
 
@@ -20,6 +23,7 @@ export function renderReferences(root, ctx) {
   const ws = ctx.store.workspace;
   const refs = ws.references || [];
   const ai = ctx.store.aiPicks || { picks: [], summary: null };
+  const personal = ctx.store.personalPicks || { picks: [], summary: null };
 
   mount(root,
     h('div', { class: 'screen' },
@@ -33,7 +37,7 @@ export function renderReferences(root, ctx) {
         refTab(`#/references?view=ai`, view === 'ai', '✦ AI 추천', ai.picks.length),
         refTab(`#/references?view=saved`, view === 'saved', '저장한 레퍼런스', refs.length)),
 
-      view === 'ai' ? renderAiSection(ctx, ws, ai) : renderSavedSection(ctx, ws, refs)
+      view === 'ai' ? renderAiSection(ctx, ws, ai, personal) : renderSavedSection(ctx, ws, refs)
     )
   );
 }
@@ -49,9 +53,10 @@ function refTab(href, active, label, count) {
 
 /* ── AI 추천 (우동이 큐레이션) ─────────────────────────────── */
 
-function renderAiSection(ctx, ws, ai) {
+function renderAiSection(ctx, ws, ai, personal = { picks: [], summary: null }) {
   const picks = ai.picks || [];
   const summary = ai.summary;
+  const personalPicks = personal?.picks || [];
   const query = currentQuery();
   const type = ['reel', 'carousel'].includes(query.get('type')) ? query.get('type') : 'all';
   const category = query.get('category') || 'all';
@@ -71,6 +76,13 @@ function renderAiSection(ctx, ws, ai) {
   };
 
   return [
+    personalPicks.length ? renderPersonalSection(ctx, personal) : null,
+    personalPicks.length
+      ? h('div', { class: 'section-title' },
+        h('h2', { text: '회사 채널 · AI 추천' }),
+        h('span', { class: 'hint', text: `우동이 큐레이션 · 부동산 고성과 ${summary?.total ?? picks.length}건` }))
+      : null,
+
     h('div', { class: 'ai-bar' },
       h('div', { class: 'ai-bar-main' },
         h('span', { class: 'ai-bar-kicker', text: '✦ 우동이 큐레이션' }),
@@ -287,6 +299,183 @@ function openAiCriteria(ctx, ai) {
 
     h('div', { class: 'card-sub', text: '쓸 때 주의' }),
     h('div', {}, '형식 참고용입니다. 실제 매물에 적용할 때는 가격·면적·거래형태·층수 등 법정 명시사항과 수익률 산정 기준을 게시물 안에 표기해야 합니다. 지번은 동 단위+층수 원칙을 유지합니다.'));
+}
+
+/* ── 개인 채널 추천 (전원합의체 2026-12-26) ─────────────────── */
+
+function renderPersonalSection(ctx, personal) {
+  const picks = personal?.picks || [];
+  if (!picks.length) return null;
+  const summary = personal.summary;
+  const roundup = summary?.roundup;
+  return h('section', { class: 'pp-section', 'aria-label': '개인 채널 추천' },
+    h('div', { class: 'ai-bar pp-bar' },
+      h('div', { class: 'ai-bar-main' },
+        h('span', { class: 'ai-bar-kicker', text: `✦ 개인 채널 추천 · ${summary?.source || '전원합의체 2026-12-26'}` }),
+        h('span', { class: 'ai-bar-meta',
+          text: `${picks.length}개 분야 · ${dateTimeLabel(summary?.collectedAt)} 수집${summary?.limitation ? ` · ${summary.limitation}` : ''}` })),
+      h('div', { class: 'ai-bar-actions' },
+        h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
+          const res = await ctx.store.refreshPersonalPicks();
+          ctx.rerender();
+          toast(res.ok ? '개인 채널 추천을 새로 읽었습니다.' : '개인 채널 추천 파일을 읽지 못했습니다. 이전 카드를 유지합니다.', res.ok ? 'ok' : 'warn');
+        } }, '새로 고침'),
+        h('button', { class: 'btn btn-sm btn-quiet', type: 'button', onclick: () => openRoundupDetail(summary) }, '결산 요약'))),
+
+    ctx.store.personalPicksError
+      ? callout(`개인 채널 추천 파일을 새로 읽지 못했습니다(${ctx.store.personalPicksError}). 마지막으로 읽은 ${picks.length}건을 보여 줍니다.`, 'warn')
+      : null,
+
+    roundup ? h('div', { class: 'pp-summary' },
+      h('div', { class: 'pp-sum-row' },
+        h('b', { text: '건당 반응 효율' }),
+        h('span', { text: reactionRankLine(roundup) })),
+      h('div', { class: 'pp-sum-row' },
+        h('b', { text: '#광고 강세' }),
+        h('span', { text: adFieldLine(roundup) })),
+      h('div', { class: 'pp-sum-row' },
+        h('b', { text: '권장 포맷' }),
+        h('span', { class: 'row', style: { gap: '4px' } }, roundup.formatTags.map((t) => h('span', { class: 'tag', text: t })))),
+      h('div', { class: 'pp-sum-row pp-sum-limit' },
+        h('b', { text: '한계' }),
+        h('span', { text: summary.limitation || '연휴 스냅샷 / 저장·공유·단가 미확인' }))) : null,
+
+    h('div', { class: 'ref-grid' }, picks.map((pick) => personalPickCard(pick, ctx))));
+}
+
+function personalPickCard(pick, ctx) {
+  const photo = pick.photo;
+  const firstSource = pick.sources[0] || null;
+  return h('article', { class: 'ref-card ai-card pp-card' },
+    h('div', { class: 'ai-card-head' },
+      photo?.thumbUrl
+        ? h('div', { class: 'pp-thumb' }, h('img', {
+          src: photo.thumbUrl, alt: photo.title || 'Pexels 실사 사진', loading: 'lazy',
+          onerror: (e) => { const box = e.target.closest('.pp-thumb'); if (box) box.style.display = 'none'; },
+        }))
+        : null,
+      h('div', { class: 'ai-head-body' },
+        h('div', { class: 'ref-top' },
+          badge('✦ 개인 채널', 'gold'),
+          pick.formatTag ? badge(pick.formatTag, 'ok') : null,
+          pick.slot ? badge(pick.slot, 'ghost') : null),
+        h('h3', { class: 'ai-format', text: personalPickLabel(pick) }),
+        pick.headline ? h('div', { class: 'pp-headline', text: pick.headline }) : null,
+        h('div', { class: 'ai-meta',
+          text: [photo?.pexelsId ? `Pexels #${photo.pexelsId}` : null, pick.sources.length ? `출처 ${pick.sources.length}건` : null]
+            .filter(Boolean).join(' · ') }))),
+
+    h('div', { class: 'ref-hook', text: `“${pick.hook}”` }),
+
+    pick.why ? h('div', { class: 'ai-note' }, h('b', { text: '왜 먹히나' }), h('span', { text: pick.why })) : null,
+    pick.angle ? h('div', { class: 'ai-note ai-note-apply' }, h('b', { text: '각도' }), h('span', { text: pick.angle })) : null,
+    pick.format ? h('div', { class: 'ai-note' }, h('b', { text: '포맷' }), h('span', { text: pick.format })) : null,
+
+    pick.tags.length
+      ? h('div', { class: 'row', style: { gap: '4px' } }, pick.tags.map((t) => h('span', { class: 'tag', text: t })))
+      : null,
+
+    h('div', { class: 'ref-actions' },
+      h('button', { class: 'btn btn-sm btn-gold', type: 'button', onclick: () => createPersonalPlan(pick, ctx) }, '이 포맷으로 기획하기'),
+      h('button', { class: 'btn btn-sm btn-quiet', type: 'button', onclick: () => openPersonalPickDetail(pick, ctx) }, '자세히'),
+      firstSource ? h('a', { class: 'btn btn-sm btn-quiet', href: firstSource.url, target: '_blank', rel: 'noopener noreferrer' }, '출처') : null,
+      photo ? h('a', { class: 'btn btn-sm btn-quiet', href: photo.pageUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Pexels 사진') : null));
+}
+
+function createPersonalPlan(pick, ctx) {
+  const draft = personalPickDraft(pick);
+  ctx.store.insert('contentItems', { ...draft, id: nextId('item', ctx.store.workspace.contentItems) }).then(() => {
+    toast('개인 채널 기획 카드를 만들었습니다. 캘린더·제작에서 이어가세요.', 'ok');
+  });
+}
+
+function openPersonalPickDetail(pick, ctx) {
+  const photo = pick.photo;
+  const sub = (text) => h('div', { class: 'card-sub', text });
+  openDrawer(`${pick.emoji ? `${pick.emoji} ` : ''}${pick.field}${pick.headline ? ` — ${pick.headline}` : ''}`,
+    h('div', { class: 'row' },
+      badge('✦ 개인 채널 추천', 'gold'),
+      pick.formatTag ? badge(`포맷 ${pick.formatTag}`, 'ok') : null,
+      pick.slot ? badge(`${pick.slot} 편성`, 'ghost') : null),
+
+    h('div', { class: 'ref-hook', style: { marginTop: '12px' }, text: `“${pick.hook}”` }),
+    pick.altHooks.length
+      ? h('div', {}, sub('대안 훅'), h('ul', { class: 'ai-rules' }, pick.altHooks.map((t) => h('li', { text: t }))))
+      : null,
+
+    pick.facts.length
+      ? h('div', {}, sub('확인한 팩트'), h('ul', { class: 'ai-rules' }, pick.facts.map((t) => h('li', { text: t }))))
+      : null,
+
+    pick.format ? h('div', {}, sub('추천 포맷'), h('div', { class: 'draft-box', text: pick.format })) : null,
+    pick.why ? h('div', {}, sub('왜 먹히나'), h('div', { class: 'draft-box', text: pick.why })) : null,
+    pick.angle ? h('div', {}, sub('각도 · 편성'), h('div', { class: 'draft-box', text: pick.angle })) : null,
+    pick.caution ? h('div', {}, sub('주의'), h('div', { class: 'draft-box', text: pick.caution })) : null,
+
+    photo ? h('div', {}, sub('Pexels 무료 실사 사진'),
+      h('div', { class: 'note-line' },
+        `Pexels #${photo.pexelsId || '—'}${photo.photographer ? ` · ${photo.photographer}` : ''}${photo.title ? ` — ${photo.title}` : ''}${photo.size ? ` · ${photo.size}` : ''}`),
+      photo.note ? h('div', { class: 'note-line', text: photo.note }) : null,
+      h('div', { class: 'row', style: { gap: '6px', flexWrap: 'wrap' } },
+        h('a', { class: 'btn btn-sm btn-quiet', href: photo.pageUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Pexels 페이지'),
+        photo.downloadUrl ? h('a', { class: 'btn btn-sm btn-quiet', href: photo.downloadUrl, target: '_blank', rel: 'noopener noreferrer' }, '원본 다운로드 URL') : null,
+        photo.authorUrl ? h('a', { class: 'btn btn-sm btn-quiet', href: photo.authorUrl, target: '_blank', rel: 'noopener noreferrer' }, '작가') : null),
+      h('div', { class: 'note-line', text: 'Pexels License — 상업 이용 무료 · 수정 가능 · 출처 표기 의무 없음.' })) : null,
+
+    pick.sources.length ? h('div', {}, sub('출처'),
+      h('ul', { class: 'ai-rules' }, pick.sources.map((s) => h('li', {},
+        h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', text: s.label }))))) : null,
+
+    h('div', { class: 'note-line', style: { marginTop: '10px' } },
+      `수집 ${dateTimeLabel(pick.collectedAt)} · ${PERSONAL_PICK_SOURCE_LABEL} · 개인 채널(ch_personal)`),
+    h('div', { class: 'callout' }, h('span', { class: 'co-body' },
+      '개인 채널용 추천입니다. 실명·소속·계정 이름을 넣지 않고, 상업 이용 무료 사진(Pexels License)만 씁니다. 수치는 조회 시점 값이라 게시 전 원문을 1회 확인하세요.')),
+
+    h('div', { class: 'row' },
+      h('button', { class: 'btn btn-primary', type: 'button', onclick: () => createPersonalPlan(pick, ctx) }, '이 포맷으로 기획하기'),
+      h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => closeDrawer() }, '닫기')));
+}
+
+function openRoundupDetail(summary) {
+  const roundup = summary?.roundup;
+  const notes = summary?.notes || {};
+  const sub = (text) => h('div', { class: 'card-sub', text });
+  openDrawer(`전원합의체 결산 — ${summary?.source || '2026-12-26'}`,
+    h('div', {}, sub('표본과 한계'),
+      h('div', { text: roundup?.sample || '—' }),
+      h('div', { class: 'note-line', text: `한계: ${summary?.limitation || '연휴 스냅샷 / 저장·공유·단가 미확인'}` }),
+      notes.limitationDetail ? h('div', { class: 'note-line', text: notes.limitationDetail }) : null),
+
+    roundup?.fieldShares?.length ? h('div', {}, sub('분야 비중 (1차 318건)'),
+      h('ul', { class: 'ai-rules' }, roundup.fieldShares.map((r) => h('li', { text: `${r.field} ${r.share}%` })))) : null,
+
+    roundup?.reactionRank?.length ? h('div', {}, sub('건당 반응 효율 순위 (댓글 중앙값 · 좋아요 중앙값)'),
+      h('ol', { class: 'ai-rules' }, roundup.reactionRank.map((r) => h('li', {},
+        `${r.field} — 댓글 ${r.commentMedian ?? '—'} · 좋아요 ${r.likeMedian ?? '—'}`,
+        r.sample != null ? ` (표본 ${r.sample}건, 좋아요 공개 ${r.likePublic ?? '—'}건)` : '',
+        r.note ? h('div', { class: 'note-line', text: r.note }) : null)))) : null,
+
+    roundup?.adFields?.length ? h('div', {}, sub(`#광고 강세 분야 (광고 표기 총 ${roundup.adTotal ?? '—'}건)`),
+      h('ol', { class: 'ai-rules' }, roundup.adFields.map((r) => h('li', {},
+        `${r.field} ${r.count}건`, r.note ? h('div', { class: 'note-line', text: r.note }) : null)))) : null,
+
+    roundup?.formatTags?.length ? h('div', {}, sub('권장 포맷 태그'),
+      h('div', { class: 'row', style: { gap: '4px' } }, roundup.formatTags.map((t) => h('span', { class: 'tag', text: t })))) : null,
+
+    roundup?.schedule?.length ? h('div', {}, sub('하루 편성표'),
+      h('ul', { class: 'ai-rules' }, roundup.schedule.map((r) => h('li', { text: `${r.slot}: ${r.pick}` })))) : null,
+
+    roundup?.blues?.length ? h('div', {}, sub('블루오션 (해석)'),
+      h('ul', { class: 'ai-rules' }, roundup.blues.map((t) => h('li', { text: t })))) : null,
+
+    notes.editorial?.length ? h('div', {}, sub('편집 기준'),
+      h('ul', { class: 'ai-rules' }, notes.editorial.map((t) => h('li', { text: t })))) : null,
+
+    notes.verified ? h('div', {}, sub('검증'), h('div', { class: 'note-line', text: notes.verified })) : null,
+    notes.caution ? h('div', {}, sub('쓸 때 주의'), h('div', { class: 'note-line', text: notes.caution })) : null,
+
+    h('div', { class: 'note-line', style: { marginTop: '10px' } },
+      `수집 ${dateTimeLabel(summary?.collectedAt)} · ${summary?.batchId || '—'} · 다음 갱신 ${summary?.nextRefreshAt ? dateTimeLabel(summary.nextRefreshAt) : '—'}`));
 }
 
 /* ── 저장한 레퍼런스 ─────────────────────────────────────── */

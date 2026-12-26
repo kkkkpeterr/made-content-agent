@@ -960,6 +960,44 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); outl
   .ai-thumb { flex-basis: 56px; width: 56px; height: 72px; }
 }
 
+/* ── 개인 채널 추천 (전원합의체) ─────────── */
+.pp-section { margin-bottom: 2px; }
+.pp-bar { background: #edf4f3; border-left-color: var(--ch-personal); }
+.pp-bar .ai-bar-kicker { color: #174f4f; }
+.pp-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.pp-sum-row { display: flex; gap: 8px; font-size: 12px; line-height: 1.55; color: var(--ink); }
+.pp-sum-row b { flex: 0 0 84px; font-size: 11.5px; font-weight: 700; color: var(--ch-personal); }
+.pp-sum-limit span { color: var(--warn); font-weight: 600; }
+.pp-card { border-left-color: var(--ch-personal); }
+.pp-card .ref-hook { border-left-color: var(--ch-personal); }
+.pp-card .ai-note b { flex-basis: 64px; }
+.pp-thumb {
+  flex: 0 0 66px;
+  width: 66px;
+  height: 84px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ivory-2);
+}
+.pp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pp-headline { font-size: 13px; font-weight: 650; color: var(--navy); line-height: 1.4; }
+
+@media (max-width: 480px) {
+  .pp-thumb { flex-basis: 56px; width: 56px; height: 72px; }
+  .pp-sum-row { flex-direction: column; gap: 0; }
+  .pp-sum-row b { flex-basis: auto; }
+}
+
 /* ── 발표 모드 ─────────────────────────── */
 body.present .internal-only { display: none !important; }
 

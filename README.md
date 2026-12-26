@@ -20,7 +20,7 @@
 ### 첫 실행 상태(빈 스켈레톤)
 
 - 채널 4개 + 출처 표기만 있고, **게시물·지표·레퍼런스·기획 카드는 0건**에서 시작합니다.
-- 화면을 열 때 `docs/data/` 의 파일 3개(유튜브 실측 · 우동이 저장 보관함 · AI 추천)만 읽어 채웁니다.
+- 화면을 열 때 `docs/data/` 의 파일 4개(유튜브 실측 · 우동이 저장 보관함 · 회사 AI 추천 · 개인 채널 추천)만 읽어 채웁니다.
 - 예전 버전(가짜 fixture 시절)에 앱을 열었던 브라우저는 **새로고침 한 번으로** 그때 들어간 표시용 레코드만 자동 정리됩니다(`docs/js/domain/migrate.js`). 사용자가 직접 만든 카드·레퍼런스·가져오기 기록은 남습니다.
 
 ### 유튜브 실측 수집 (`scripts/fetch-youtube.mjs`)
@@ -66,6 +66,7 @@ node scripts/fetch-youtube.mjs --dry-run -v    # 파일 없이 결과만 확인
 - 댓글 유도 훅: 카드마다 `댓글 훅`(자동 DM 키워드형·찬반 투표형·경험 공유형·퀴즈 정답형·위치 맞히기형·저장 공유형 중 1개)이 붙고, `추천 기준` 서랍에 6종 템플릿 문구(릴스 엔딩·캡션·고정 댓글)와 자동 DM 흐름·주의가 있습니다. 자동 DM은 인스타 공식 API·공식 파트너 도구만 사용합니다.
 - 저장한 레퍼런스: 우동이 저장 보관함 24건(`docs/data/udong-references.json`)이 배지 `우동이 저장`으로 들어오고, 메모·태그·재활용 상태는 사용자가 고친 값이 유지됩니다.
 - 갱신: 우동이가 새 큐레이션을 주면 `docs/data/ai-picks.json`만 교체하고 AI 추천 탭의 [새로 고침]을 누르면 됩니다(인스타 요청 제한 때문에 주 1회 권장).
+- 개인 채널 추천: 같은 `✦ AI 추천` 탭 맨 위에 **개인 채널 · 전원합의체 2026-12-26** 섹션이 따로 붙습니다(회사 `ai-picks.json`은 그대로 두고 파일·카드·id를 분리). 파일은 [`docs/data/personal-picks.json`](docs/data/personal-picks.json) — 6개 분야(기업·돈 / 소비·물가·신상 / 직장·연봉·커리어 / 집·동네·주거 각도 / 테크·AI·도구 / 밈·엔터·사회 이슈) 최신 주제 1건씩, 추천 포맷 태그, 확인한 팩트와 출처 URL, Pexels 무료 실사 URL, 우동이 결산 메타(건당 반응 효율 순위 · #광고 강세 분야 · 권장 포맷 태그 · `연휴 스냅샷 / 저장·공유·단가 미확인`)가 들어 있습니다. 카드의 [이 포맷으로 기획하기]는 개인 채널(`ch_personal`) 기획 카드를 만듭니다. 개인 채널 항목에는 실명·소속·계정 이름을 넣지 않습니다.
 
 ## 이 레포에 있는 것
 
@@ -128,12 +129,12 @@ docs/
 │  ├─ app.js                  부트스트랩·라우터 연결
 │  ├─ router.js               해시 라우팅
 │  ├─ screens/{metrics,references,pipeline,collab,settings}.js
-│  ├─ domain/{normalize,metrics,merge,import,live,udong,ai-pick,workspace,migrate}.js
+│  ├─ domain/{normalize,metrics,merge,import,live,udong,ai-pick,personal-pick,workspace,migrate}.js
 │  ├─ store/{state,indexed-db,backup}.js
-│  ├─ adapters/{udong-import,udong-references,youtube,youtube-live,ai-picks,meta}.js
+│  ├─ adapters/{udong-import,udong-references,youtube,youtube-live,ai-picks,personal-picks,meta}.js
 │  └─ ui/{dom,format,bits,toast}.js
 ├─ schemas/workspace.v1.schema.json
-└─ data/                      youtube-live.json(유튜브 실측) · udong-references.json(우동이 저장 보관함) · ai-picks.json(우동이 AI 추천)
+└─ data/                      youtube-live.json(유튜브 실측) · udong-references.json(우동이 저장 보관함) · ai-picks.json(회사 AI 추천) · personal-picks.json(개인 채널 추천)
 scripts/
 ├─ fetch-youtube.mjs          수집 CLI
 └─ lib/youtube-parse.mjs      RSS·채널·동영상 탭·시청 페이지 파서 + 히스토리/변화량(순수 함수)
@@ -149,7 +150,7 @@ GitHub Pages → `main` 브랜치 `/docs` 폴더. `.nojekyll` 포함, 모든 경
 
 | 확인 | 결과 |
 |---|---|
-| 로직 테스트 | `node --test tests/` **62개 전부 통과**(도메인·유튜브 파서·우동이·AI 추천·정리(migration)) |
+| 로직 테스트 | `node --test tests/` **73개 전부 통과**(도메인·유튜브 파서·우동이·AI 추천·개인 채널 추천·정리(migration)) |
 | GitHub Actions | `domain tests` 성공 · `pages build and deployment` 성공 |
 | 배포 화면 홈 | `@메이드빌딩` 실측 카드(구독자 5.05천명 · 동영상 664개 · 총 조회 619,359회 · 수집 20편), 인스타 2채널 칩 `IG·미연동` · KPI `—`/`연동 전`, `데모`·`가짜` 텍스트 0건 |
 | 배포 화면 캘린더 | 카드 0개(단계별 기획 0 · 스크립트·촬영 0 · 편집 0 · 예약 0 · 발행 0) |
