@@ -1,6 +1,6 @@
 import { h, mount, formatNumber } from '../ui/dom.js';
 import { dateLabel, ymdOf, dateTimeLabel } from '../ui/format.js';
-import { badge, callout, emptyState, field, REUSE_LABEL, PLATFORM_LABEL } from '../ui/bits.js';
+import { channelSelect, badge, callout, emptyState, field, REUSE_LABEL, PLATFORM_LABEL } from '../ui/bits.js';
 import { openDrawer, toast, closeDrawer } from '../ui/toast.js';
 import { findDuplicate, normalizeUrl, mergeReference, referenceKey } from '../domain/normalize.js';
 import { nextId } from '../domain/merge.js';
@@ -410,11 +410,20 @@ function openDetail(ref, ws) {
 }
 
 function linkToPlan(ref, ws, ctx) {
+  const channel = channelSelect(ws, 'plan-channel', ref.platform === 'youtube' ? 'ch_yt' : 'ch_ig_brand');
+  openDrawer('기획에 연결', field('채널', channel),
+    h('button', { class: 'btn btn-primary', type: 'button', onclick: () => {
+      createPlan(ref, ws, ctx, channel.value);
+      closeDrawer();
+    } }, '기획 카드 만들기'));
+}
+
+function createPlan(ref, ws, ctx, channelId) {
   const title = ref.hook?.first3sText ? `[레퍼런스] ${ref.hook.first3sText}` : `[레퍼런스] ${ref.accountLabel || '새 기획'}`;
   const id = nextId('item', ws.contentItems);
   ctx.store.insert('contentItems', {
     id,
-    channelId: ref.platform === 'youtube' ? 'ch_yt' : 'ch_ig_brand',
+    channelId,
     format: ref.platform === 'youtube' ? 'short' : 'reel',
     title: title.slice(0, 60),
     stage: 'idea',

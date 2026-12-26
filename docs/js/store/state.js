@@ -1,6 +1,6 @@
 import { idbGet, idbSet, idbClear } from './indexed-db.js';
 import { applyEdit, nextId, nowIso } from '../domain/merge.js';
-import { createWorkspace } from '../domain/workspace.js';
+import { applySlotUpdate, createWorkspace } from '../domain/workspace.js';
 import { removeLegacyDemoData } from '../domain/migrate.js';
 import { fetchLiveYoutube, applyLiveYoutube } from '../adapters/youtube-live.js';
 import { fetchUdongReferences, applyUdongReferences } from '../adapters/udong-references.js';
@@ -40,7 +40,7 @@ export const store = {
       this.cleanup = { changed: result.changed, removed: result.removed };
       this.state = result.changed ? { ...saved.value, workspace: result.workspace } : saved.value;
       this.storage = 'indexeddb';
-      this.seededFrom = result.changed ? '저장된 작업공간 (예전 샘플 정리함)' : '저장된 작업공간';
+      this.seededFrom = result.changed ? '저장된 작업공간 (업데이트됨)' : '저장된 작업공간';
       if (result.changed) await this.persist();
     } else {
       this.state = seed();
@@ -138,10 +138,10 @@ export const store = {
   },
 
   async replace(nextState) {
-    this.state = nextState;
+    this.state = { ...nextState, workspace: removeLegacyDemoData(nextState.workspace).workspace };
     await this.persist();
     // 백업 복원 뒤에도 유튜브 실측값이 유지되도록 다시 붙인다.
-    if (nextState?.workspace?.channels?.some((c) => c.id === 'ch_yt')) await this.refreshLive();
+    if (this.channel('ch_yt')) await this.refreshLive();
     this.notify();
   },
 
@@ -202,8 +202,8 @@ export const store = {
     }
   },
 
-  async setSlot(slotKey, value) {
-    this.state.workspace.settings.slots[slotKey] = value;
+  async editSlot(slotKey, patch) {
+    this.state.workspace = applySlotUpdate(this.state.workspace, slotKey, patch);
     await this.persist();
     this.notify();
   },

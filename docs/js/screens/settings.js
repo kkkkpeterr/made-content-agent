@@ -14,6 +14,7 @@ let jsonPreview = null;
 
 export function renderSettings(root, ctx) {
   const ws = ctx.store.workspace;
+  const pending = ws.channels.filter((c) => c.dataSource === 'unlinked').length;
   const slots = ws.settings?.slots || {};
   const live = ctx.store.live || null;
   const udong = ctx.store.udong || null;
@@ -34,7 +35,9 @@ export function renderSettings(root, ctx) {
               h('h2', { text: '계정 슬롯' }),
               live ? badge('유튜브 실측 연결', 'ok') : badge('전부 미연결', 'warn')),
             h('div', { class: 'card-sub', style: { marginBottom: '6px' } },
-              '유튜브는 공개 페이지 자동 수집(읽기 전용)으로 연결되어 있습니다. 인스타 2채널은 아직 연동 전입니다(수치를 수집하지 않습니다). API 키는 쓰지 않습니다.'),
+              `유튜브는 공개 페이지에서 자동 수집합니다. 나머지 ${pending}개 채널은 연동 전입니다.`),
+            h('p', { class: 'note-line' }, '개인 채널은 가칭입니다. 이름·핸들을 바꾸면 캘린더·성과·설정에 바로 반영됩니다.'),
+            slotRow('personal', slots.personal || {}, '개인 채널', ctx),
             slotRow('ig-brand', slots['ig-brand'] || {}, 'instagram 계정', ctx),
             slotRow('ig-listing', slots['ig-listing'] || {}, '매물 계정', ctx),
             slotRow('youtube', slots.youtube || {}, 'YouTube 채널 ID', ctx, true),
@@ -114,9 +117,9 @@ export function renderSettings(root, ctx) {
             kv('적용된 batch', `${(ws.appliedBatchIds || []).length}건`),
             kv('작업공간', `${ws.workspaceId} · schema ${ws.schemaVersion}`),
             kv('시간대', ws.timezone),
-            kv('데이터 성격', live ? '유튜브 실측 · 인스타 2채널 연동 전' : '직접 입력 · 가져오기'),
+            kv('데이터 성격', `${live ? '유튜브 실측' : '직접 입력 · 가져오기'} · ${pending}개 채널 연동 전`),
             kv('외부 요청', [live ? 'youtube-live.json 1건' : null, ctx.store.udong ? 'udong-references.json 1건' : null, aiPicks ? 'ai-picks.json 1건' : null].filter(Boolean).join(' · ') || '없음'),
-            ctx.store.cleanup?.changed
+            ctx.store.cleanup?.changed && Object.values(ctx.store.cleanup.removed).some(Boolean)
               ? h('div', { class: 'note-line', style: { marginTop: '8px' } },
                 `이전 버전이 넣어 둔 표시용 데이터를 자동으로 정리했습니다 — 게시물 ${ctx.store.cleanup.removed.posts} · 지표 ${ctx.store.cleanup.removed.metricSnapshots} · 레퍼런스 ${ctx.store.cleanup.removed.references} · 기획 카드 ${ctx.store.cleanup.removed.contentItems}건`)
               : null,
@@ -150,31 +153,23 @@ export function renderSettings(root, ctx) {
 }
 
 function slotRow(key, slot, label, ctx, withChannelId = false) {
-  const input = h('input', {
-    type: 'text',
-    value: withChannelId ? (slot.channelId || '') : (slot.externalId || ''),
-    placeholder: withChannelId ? 'UC… (비우면 미연결)' : '외부 계정 ID (비우면 미연결)',
-    'aria-label': label,
-    onchange: async (e) => {
-      const value = e.target.value.trim() || null;
-      if (withChannelId) {
-        const current = ctx.store.workspace.settings.slots[key];
-        await ctx.store.setSlot(key, { ...current, channelId: value, connected: false });
-      } else {
-        const current = ctx.store.workspace.settings.slots[key];
-        await ctx.store.setSlot(key, { ...current, externalId: value, connected: false });
-      }
-      toast(withChannelId
-        ? '채널 ID를 저장했습니다. 실제 수집은 scripts/fetch-youtube.mjs가 이 ID로 돌립니다.'
-        : '저장했습니다. 인스타는 아직 연결하지 않습니다(외부 호출 0건).');
-    },
-  });
+  const name = h('input', { id: `${key}-name`, value: slot.label });
+  const handle = h('input', { id: `${key}-handle`, value: slot.handle, readonly: withChannelId });
+  const idKey = withChannelId ? 'channelId' : 'externalId';
+  const external = h('input', { id: `${key}-external`, value: slot[idKey] || '' });
   return h('div', { class: 'slot' },
     h('div', { class: 'slot-name' },
       h('strong', {}, slot.label || label),
-      h('span', {}, slot.handle ? `${slot.handle} · ${label}` : label)),
-    input,
-    badge(slot.connected ? (slot.dataSource === 'live' ? '연결됨 · 실측' : '연결됨') : '미연결', slot.connected ? 'ok' : 'warn'));
+      badge(slot.connected ? '연결됨 · 실측' : '미연결 · 연동 전', slot.connected ? 'ok' : 'warn')),
+    h('div', { class: 'form-grid' },
+      field('표시 이름', name),
+      field('핸들', handle, withChannelId ? '유튜브 수집 시 자동 갱신됩니다.' : ''),
+      field(withChannelId ? label : '외부 계정 ID', external)),
+    h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
+      if (!name.value.trim() || !handle.value.trim()) return toast('이름과 핸들을 입력하세요.', 'warn');
+      await ctx.store.editSlot(key, { label: name.value, handle: handle.value, [idKey]: external.value });
+      toast('슬롯을 저장했습니다.', 'ok');
+    } }, '저장'));
 }
 
 function liveStatRows(live) {

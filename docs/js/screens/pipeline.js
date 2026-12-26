@@ -1,18 +1,20 @@
 import { h, mount } from '../ui/dom.js';
 import { ymdOf, ymdLabel, dateTimeLabel, todayYmd } from '../ui/format.js';
 import {
-  badge, callout, emptyState, field, sectionTitle, formatBadge, STAGE_LABEL, STAGE_ORDER, channelName,
+  badge, callout, emptyState, field, sectionTitle, formatBadge, STAGE_LABEL, STAGE_ORDER, channelName, channelColor, channelSelect,
 } from '../ui/bits.js';
 import { openDrawer, toast, closeDrawer } from '../ui/toast.js';
 import { nextId, nowIso } from '../domain/merge.js';
 
-let ui = { view: 'calendar', month: null, selected: null };
+import { filterItemsByChannel } from '../domain/workspace.js';
+
+let ui = { channelFilter: 'all', view: 'calendar', month: null, selected: null };
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 export function renderPipeline(root, ctx) {
   const ws = ctx.store.workspace;
-  const items = ws.contentItems || [];
+  const items = filterItemsByChannel(ws.contentItems || [], ui.channelFilter);
   const dated = items.filter((i) => i.scheduledAt);
   if (!ui.month) {
     const seed = dated.map((i) => ymdOf(i.scheduledAt)).sort().at(-1) || todayYmd();
@@ -33,9 +35,17 @@ export function renderPipeline(root, ctx) {
         h('div', { class: 'seg', role: 'group', 'aria-label': '보기 방식' },
           h('button', { type: 'button', 'aria-pressed': String(ui.view === 'calendar'), onclick: () => { ui.view = 'calendar'; ctx.rerender(); } }, '달력'),
           h('button', { type: 'button', 'aria-pressed': String(ui.view === 'kanban'), onclick: () => { ui.view = 'kanban'; ctx.rerender(); } }, '칸반')),
+        h('div', { class: 'chip-wrap', role: 'group', 'aria-label': '채널 필터' },
+          [{ id: 'all', label: '전체' }, ...ws.channels].map((c) =>
+            h('button', {
+              class: 'chip', type: 'button', 'aria-pressed': String(ui.channelFilter === c.id),
+              title: c.handle, onclick: () => { ui.channelFilter = c.id; ctx.rerender(); },
+            }, c.id === 'all' ? null : h('span', { class: 'dot', style: { background: channelColor(c.id) } }), c.label))),
         h('span', { class: 'spacer' }),
         h('span', { class: 'note-line', text: `카드 ${items.length}개 · 발행은 확인한 링크·시각만 기록` })),
 
+      !items.length && ui.channelFilter !== 'all'
+        ? h('p', { class: 'note-line' }, '이 채널에는 아직 카드가 없습니다. 새 카드를 만들거나 전체를 선택하세요.') : null,
       ui.view === 'calendar' ? calendarView(items, ctx) : kanbanView(items, ctx),
 
       brokenItems.length ? reviewList(brokenItems, ws) : null
@@ -99,12 +109,14 @@ function calendarView(items, ctx) {
             class: `cal-day ${cell.ymd === todayYmd() ? 'is-today' : ''}`.trim(),
             type: 'button',
             'aria-pressed': String(ui.selected === cell.ymd),
-            'aria-label': `${cell.day}일, 카드 ${events.length}개`,
+            'aria-label': `${cell.day}일, 카드 ${events.length}개 ${events.map((i) => channelName(ctx.store.workspace, i.channelId)).join(', ')}`,
             onclick: () => { ui.selected = cell.ymd; ctx.rerender(); },
           },
           events.length ? h('span', { class: 'cal-count', text: String(events.length) }) : null,
           h('span', { class: 'cal-num', text: String(cell.day) }),
-          h('span', { class: 'cal-events' }, events.slice(0, 4).map(() => h('span', { class: 'ev-dot' }))));
+          h('span', { class: 'cal-events' }, events.slice(0, 4).map((item) =>
+            h('span', { class: 'ev-dot', title: channelName(ctx.store.workspace, item.channelId),
+              style: { background: channelColor(item.channelId) } }))));
         }))),
 
     h('div', { class: 'stack' },
@@ -133,7 +145,7 @@ function shiftMonth(delta, ctx) {
 
 function itemRow(item, ws, ctx) {
   return h('button', {
-    class: 'kcard', type: 'button', onclick: () => openItem(item.id, ctx),
+    class: 'kcard', style: { borderLeft: `3px solid ${channelColor(item.channelId)}` }, type: 'button', onclick: () => openItem(item.id, ctx),
   },
   h('div', { class: 'kcard-title', text: item.title }),
   h('div', { class: 'kcard-meta' },
@@ -157,11 +169,12 @@ function kanbanView(items, ctx) {
       h('div', { class: 'kanban-cards' },
         colItems.length
           ? colItems.map((item) => h('button', {
-            class: 'kcard', type: 'button', onclick: () => openItem(item.id, ctx),
+            class: 'kcard', style: { borderLeft: `3px solid ${channelColor(item.channelId)}` }, type: 'button', onclick: () => openItem(item.id, ctx),
           },
           h('div', { class: 'kcard-title', text: item.title }),
           h('div', { class: 'kcard-meta' },
             formatBadge(item.format),
+            h('span', {}, channelName(ctx.store.workspace, item.channelId)),
             h('span', {}, ymdOf(item.scheduledAt) || '일정 없음')),
           h('div', { class: 'kcard-flags' },
             item.blocker ? badge('차단', 'warn') : null,
@@ -180,6 +193,7 @@ function openItem(itemId, ctx) {
   const refs = (item.referenceIds || []).map((id) => (ws.references || []).find((r) => r.id === id)).filter(Boolean);
   const tasks = (item.taskIds || []).map((id) => (ws.handoffs || []).find((t) => t.id === id)).filter(Boolean);
 
+  const channel = channelSelect(ws, 'item-channel', item.channelId);
   const stageSelect = h('select', { id: 'item-stage' },
     STAGE_ORDER.map((s) => h('option', { value: s, selected: item.stage === s }, STAGE_LABEL[s])));
   const ownerSelect = h('select', { id: 'item-owner' },
@@ -198,6 +212,7 @@ function openItem(itemId, ctx) {
       item.postId ? badge(`게시물 연결 ${item.postId}`, 'ok') : null),
 
     h('div', { class: 'form-grid' },
+      field('채널', channel),
       field('단계', stageSelect),
       field('담당', ownerSelect),
       field('예정일 (내부 일정)', dateInput),
@@ -207,6 +222,7 @@ function openItem(itemId, ctx) {
       h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => {
         const current = ctx.store.item(itemId);
         const res = await ctx.store.edit('contentItems', itemId, {
+          channelId: channel.value,
           stage: stageSelect.value,
           ownerId: ownerSelect.value,
           scheduledAt: dateInput.value ? `${dateInput.value}T00:00:00Z` : null,
@@ -272,7 +288,7 @@ function openItem(itemId, ctx) {
 function openNewItem(ctx, defaultDate = '') {
   const ws = ctx.store.workspace;
   const title = h('input', { id: 'new-title', type: 'text', placeholder: '예: 12월 4주 카드뉴스 — 공실' });
-  const channel = h('select', { id: 'new-channel' }, (ws.channels || []).map((c) => h('option', { value: c.id }, `${c.handle} (${c.label})`)));
+  const channel = channelSelect(ws, 'new-channel', ui.channelFilter);
   const format = h('select', { id: 'new-format' },
     Object.entries({ carousel: '카드뉴스', reel: '릴스', short: '쇼츠', video: '롱폼', brief_pdf: '브리핑 PDF' }).map(([v, l]) => h('option', { value: v }, l)));
   const date = h('input', { id: 'new-date', type: 'date', value: defaultDate || '' });

@@ -184,7 +184,7 @@ export function mapLiveWorkspace(workspace, live, { appliedAt = new Date().toISO
       ...(workspace.settings?.slots || {}),
       youtube: {
         ...(workspace.settings?.slots?.youtube || {}),
-        label: 'YouTube',
+        label: workspace.settings?.slots?.youtube?.label || 'YouTube',
         handle: channelInfo.handle || '@메이드빌딩',
         channelId: channelInfo.id || YT_CHANNEL_EXTERNAL_ID,
         connected: true,

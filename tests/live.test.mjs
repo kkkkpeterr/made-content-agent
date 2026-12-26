@@ -10,7 +10,7 @@ import {
   mergeHistory, computeDeltas, baseDateForRange,
 } from '../scripts/lib/youtube-parse.mjs';
 import { mapLiveWorkspace, LIVE_YT_CHANNEL_ID } from '../docs/js/domain/live.js';
-import { createWorkspace } from '../docs/js/domain/workspace.js';
+import { createWorkspace, applySlotUpdate } from '../docs/js/domain/workspace.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const live = JSON.parse(readFileSync(join(here, '../docs/data/youtube-live.json'), 'utf8'));
@@ -251,4 +251,17 @@ test('실측 수집 파일 자체가 실제 형식이다 (영상 15편 이상, �
   assert.equal(live.channel.id, 'UCBrdNss5PCepvYU1o9ubysw');
   assert.ok(live.history.length >= 1);
   assert.equal(live.history.at(-1).localDate, live.localDate);
+});
+
+test('유튜브 수집은 편집한 이름을 유지하고 개인 채널에 실측을 추가하지 않는다', () => {
+  const ws = applySlotUpdate(emptyWorkspace(), 'personal', { label: '주택 정보' });
+  const source = applySlotUpdate(ws, 'youtube', { label: '영상' });
+  const { workspace } = mapLiveWorkspace(source, live);
+  assert.equal(workspace.settings.slots.youtube.label, '영상');
+  assert.deepEqual(workspace.channels[3], ws.channels[3]);
+  assert.deepEqual(workspace.settings.slots.personal, ws.settings.slots.personal);
+  assert.equal(workspace.dataSourceByChannel.ch_personal, 'unlinked');
+  assert.ok(workspace.posts.every((p) => p.channelId === LIVE_YT_CHANNEL_ID));
+  const ids = new Set(workspace.posts.map((p) => p.id));
+  assert.ok(workspace.metricSnapshots.every((s) => ids.has(s.postId) && s.channelId !== 'ch_personal'));
 });

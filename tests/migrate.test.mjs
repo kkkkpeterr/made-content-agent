@@ -76,8 +76,8 @@ test('새 작업공간은 실사용 빈 상태에서 시작한다', () => {
   assert.deepEqual(ws.references, []);
   assert.deepEqual(ws.contentItems, []);
   assert.deepEqual(ws.handoffs, []);
-  assert.equal(ws.channels.length, 3);
-  assert.deepEqual(ws.channels.map((c) => c.handle), ['@메이드빌딩', '@madebuilding_official', '@made.sale']);
+  assert.equal(ws.channels.length, 4);
+  assert.deepEqual(ws.channels.map((c) => c.handle), ['@메이드빌딩', '@madebuilding_official', '@made.sale', '@home.land.money']);
   assert.ok(ws.channels.every((c) => c.dataSource !== 'demo'));
   assert.equal(ws.settings.slots['ig-brand'].connected, false);
 
@@ -122,7 +122,7 @@ test('예전 샘플 잔여 기록만 골라 지운다', () => {
   assert.equal(workspace.source, 'live+manual');
   assert.equal('batchId' in workspace, false);
   assert.equal('exportedAt' in workspace, false);
-  assert.equal(workspace.channels.length, 3);
+  assert.equal(workspace.channels.length, 4);
   assert.ok(workspace.channels.every((c) => c.dataSource !== 'demo'));
   assert.equal(workspace.settings.slots['ig-brand'].dataSource, 'unlinked');
 
